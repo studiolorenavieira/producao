@@ -111,17 +111,17 @@ body.menu-mini .side-top{justify-content:center}
 .sv{font-weight:500}
 .chip{border-radius:6px}
 .login-err:empty{display:none}
-/* login: painel branco com a logo preta */
-.login-screen.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;align-items:stretch;justify-content:stretch}
-.login-marca{background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px}
-.login-marca img{width:min(320px,70%);height:auto}
-.login-marca span{font-size:13px;color:#6B6B70}
-.login-lado{display:flex;align-items:center;justify-content:center;padding:32px}
-.login-lado .login-box{background:transparent;border:0;padding:0;max-width:340px}
-.login-titulo{font-size:24px;font-weight:500;letter-spacing:-.01em;margin-bottom:6px}
-.login-sub{font-size:13px;color:var(--t3);margin-bottom:28px}
+/* login: cartão branco no fundo escuro (L3) */
+.login-screen .login-box{background:#FFFFFF;border:0;border-radius:16px;padding:40px 36px;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.35)}
+.login-logo{display:block;width:220px;height:auto;margin:0 auto 12px}
+.login-screen .login-sub{text-align:center;font-size:13px;color:#6B6B70;margin-bottom:36px}
+.login-screen .fi label{color:#6B6B70}
+.login-screen .fi input{background:#FFFFFF;border:1px solid #D9D9DE;color:#1C1C1E;height:40px}
+.login-screen .fi input:focus{border-color:#1C1C1E}
+.login-screen .by{background:#1C1C1E;color:#FFFFFF}.login-screen .by:hover{background:#000}
+.login-screen .login-err{color:#B42318}
 .side .brand img{display:block;width:148px;height:auto}
-@media(max-width:720px){.login-screen.show{grid-template-columns:1fr;grid-template-rows:180px 1fr}.login-lado{align-items:flex-start}}
+@media(max-width:420px){.login-screen .login-box{padding:32px 24px;margin:0 16px}}
 .md-t{color:var(--tx);font-weight:500;font-size:17px}
 .login-box,.md{border-radius:16px}
 .fi input,.fi select,.fi textarea{background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:13px;height:36px;padding:0 10px;outline:none;box-sizing:border-box;width:100%}
@@ -141,12 +141,9 @@ try{if(localStorage.getItem('lv_menu')==='mini')document.body.classList.add('men
 k = t.rindex("</script>")
 t = t[:k] + JS_MENU + t[k:]
 
-# login: painel branco com a logo preta + formulário no escuro
-troca('<div class="login-brand">PRODUÇÃO</div>', '<div class="login-titulo">Entrar</div>', 1)
-troca('<div class="login-sub">gestão de confecção — Lorena Vieira</div>', '<div class="login-sub">Use seu e-mail e senha da produção</div>', 1)
-troca('<div class="login-screen show" id="login-screen">\n  <div class="login-box">',
-      '<div class="login-screen show" id="login-screen">\n  <div class="login-marca"><img src="assets/logo-preta.png" alt="Lorena Vieira"><span>Gestão de produção</span></div>\n  <div class="login-lado"><div class="login-box">', 1)
-troca('\n  </div>\n</div>\n<aside class="side"', '\n  </div></div>\n</div>\n<aside class="side"', 1)
+# login: fundo escuro com cartão branco (logo preta + formulário) — opção L3
+troca('<div class="login-brand">PRODUÇÃO</div>', '<img class="login-logo" src="assets/logo-preta.png" alt="Lorena Vieira">', 1)
+troca('<div class="login-sub">gestão de confecção — Lorena Vieira</div>', '<div class="login-sub">Gestão de produção</div>', 1)
 troca('<div class="brand">Lorena Vieira <span>· produção</span></div>', '<div class="brand"><img src="assets/logo-branca.png" alt="Lorena Vieira"></div>', 1)
 
 # ---------- emojis ----------
