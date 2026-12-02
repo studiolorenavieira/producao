@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Produção</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111113;--s1:#18181B;--s2:#1F1F23;--s3:#27272A;--bd:rgba(255,255,255,.08);--tx:#EDEDEF;--t2:#A1A1AA;--t3:#8B8B94;--yw:#D4B24C;--gn:#6BA383;--rd:#E07A6B;--bl:#7FA6D9;--pu:#A99BD6;--or:#D99A5C;--sw:240px;--mono:'Geist Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:13px;min-height:100vh;}
+/* LOGIN */
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.login-box{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:36px;width:100%;max-width:380px;}
+.login-brand{font-size:22px;font-weight:600;color:var(--yw);margin-bottom:4px;}
+.login-sub{font-size:12px;color:var(--t3);margin-bottom:28px;}
+.login-err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--rd);padding:10px 12px;border-radius:6px;font-size:12px;margin-bottom:14px;display:none;}
+.app{display:none;}
+.topbar{background:var(--s1);border-bottom:1px solid var(--bd);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:50px;position:sticky;top:0;z-index:100;}
+.brand{font-weight:600;font-size:15px;color:var(--yw);}
+.brand span{color:var(--t3);font-weight:400;font-size:11px;margin-left:6px;}
+.user-info{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--t2);}
+.nav{display:flex;gap:2px;}
+.nb{background:none;border:none;color:var(--t2);font-family:'Geist',system-ui,sans-serif;font-size:12px;padding:6px 12px;border-radius:6px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.nb:hover{color:var(--tx);background:var(--s2);}
+.nb.active{color:var(--yw);background:rgba(232,197,71,.1);}
+.mn{display:none;overflow-x:auto;gap:4px;padding:8px 16px;background:var(--s1);border-bottom:1px solid var(--bd);}
+@media(max-width:640px){.nav{display:none}.mn{display:flex}.fg{grid-template-columns:1fr 1fr!important}}
+.ct{padding:20px;max-width:1200px;margin:0 auto;}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:18px;margin-bottom:14px;}
+.card0{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:0;margin-bottom:14px;overflow:hidden;}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.st{font-size:18px;font-weight:600;}
+.ss{font-size:11px;color:var(--t3);margin-top:2px;}
+.btn{border:none;border-radius:6px;font-family:'Geist',system-ui,sans-serif;font-size:12px;font-weight:600;padding:8px 14px;cursor:pointer;transition:all .15s;}
+.by{background:#EDEDEF;color:#111113;}.by:hover{background:#FFFFFF;}.by:disabled{opacity:.4;cursor:not-allowed;}
+.bg{background:transparent;color:var(--t2);border:1px solid var(--bd);}.bg:hover{color:var(--tx);border-color:var(--t2);}
+.br{background:rgba(248,113,113,.12);color:var(--rd);border:1px solid rgba(248,113,113,.25);}.br:hover{background:rgba(248,113,113,.2);}
+.bgr{background:rgba(74,222,128,.12);color:var(--gn);border:1px solid rgba(74,222,128,.25);}
+.bbl{background:rgba(96,165,250,.12);color:var(--bl);border:1px solid rgba(96,165,250,.25);}
+.bor{background:rgba(251,146,60,.12);color:var(--or);border:1px solid rgba(251,146,60,.25);}
+.bsm{padding:4px 9px;font-size:11px;}
+.tw{overflow-x:auto;min-width:100%;}
+table{width:100%;border-collapse:collapse;min-width:900px;}
+.sticky-col{position:sticky;right:0;background:var(--s1);z-index:1;}
+tr:hover .sticky-col{background:var(--s2);}
+th{font-size:12px;color:var(--t2);padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap;font-weight:600;}
+td{padding:11px 12px;border-bottom:1px solid rgba(46,46,46,.5);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.015);}
+.nd{text-align:center;color:var(--t3);padding:32px;}
+.chip{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap;}
+.cy{background:rgba(232,197,71,.15);color:var(--yw);}
+.cb{background:rgba(96,165,250,.15);color:var(--bl);}
+.cg{background:rgba(74,222,128,.15);color:var(--gn);}
+.cr{background:rgba(248,113,113,.15);color:var(--rd);}
+.cp{background:rgba(192,132,252,.15);color:var(--pu);}
+.co{background:rgba(251,146,60,.15);color:var(--or);}
+.cgr{background:rgba(136,136,136,.15);color:var(--t2);}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;}
+.fi{display:flex;flex-direction:column;gap:4px;}
+.fi label{font-size:12px;color:var(--t2);font-weight:600;}
+.fi input[type="text"],.fi input[type="number"],.flt input[type="text"]{text-transform:uppercase;}
+.fi input[type="text"]::placeholder,.flt input[type="text"]::placeholder{text-transform:uppercase;}
+.fi input:focus,.fi select:focus{border-color:var(--yw);}
+.fi select option{background:var(--s2);}
+.flt{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.flt input,.flt select{background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:12px;padding:6px 10px;outline:none;}
+.flt input:focus,.flt select:focus{border-color:var(--yw);}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.mo.open{display:flex;}
+.md{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:22px;width:100%;max-width:580px;max-height:92vh;overflow-y:auto;}
+.md-t{font-size:15px;font-weight:600;margin-bottom:18px;color:var(--yw);}
+.md-f{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:11px 15px;font-size:12px;z-index:999;transform:translateY(80px);opacity:0;transition:all .25s;max-width:300px;font-weight:500;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:var(--gn);color:var(--gn);}
+.toast.err{border-color:var(--rd);color:var(--rd);}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-bottom:18px;}
+.stat{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;}
+.sl{font-size:12px;color:var(--t2);margin-bottom:6px;font-weight:600;}
+.sv{font-size:clamp(14px,2vw,24px);font-weight:600;line-height:1.1;word-break:break-word;}
+.tabs{display:flex;gap:2px;margin-bottom:18px;background:var(--s2);border-radius:8px;padding:4px;}
+.tab{flex:1;text-align:center;padding:7px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;color:var(--t3);transition:all .15s;border:none;background:none;font-family:'Geist',system-ui,sans-serif;}
+.tab.active{background:var(--s1);color:var(--tx);}
+.tl{position:relative;padding-left:20px;}
+.tl::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--bd);}
+.tli{position:relative;margin-bottom:14px;}
+.tli::before{content:'';position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--yw);}
+.tld{font-size:10px;color:var(--t3);margin-bottom:2px;}
+.tlt{font-size:12px;font-weight:600;margin-bottom:2px;}
+.tlb{font-size:11px;color:var(--t2);}
+.sp{display:inline-block;width:14px;height:14px;border:2px solid var(--bd);border-top-color:var(--yw);border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gc2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:640px){.gc2{grid-template-columns:1fr}}
+.gh{background:var(--s2);padding:8px 12px;border-radius:6px;margin:10px 0 4px;display:flex;justify-content:space-between;align-items:center;}
+.gh-t{font-size:12px;color:var(--t2);font-weight:600;}
+.gh-v{font-size:12px;color:var(--yw);font-weight:600;}
+.divider{border:none;border-top:1px solid var(--bd);margin:12px 0;}
+.login-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:500;align-items:center;justify-content:center;}
+.login-screen.show{display:flex;}
+.login-box{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:36px;width:100%;max-width:380px;}
+.login-brand{font-size:22px;font-weight:600;color:var(--yw);margin-bottom:4px;}
+.login-sub{font-size:12px;color:var(--t3);margin-bottom:28px;}
+.login-err{font-size:12px;color:var(--rd);margin-top:10px;min-height:18px;display:block;}
+.user-info{font-size:11px;color:var(--t2);display:flex;align-items:center;gap:10px;}
+.user-email{color:var(--t2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* LANCAMENTOS */
+.xbtn{background:none;border:1px solid var(--bd);color:var(--t2);width:20px;height:20px;border-radius:4px;cursor:pointer;font-size:11px;font-family:monospace;transition:all .1s;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.xbtn:hover{border-color:var(--yw);color:var(--yw);}
+.ev-row{display:none;}.ev-row.open{display:table-row;}
+.ev-inner{padding:10px 14px 14px 42px;background:rgba(255,255,255,.012);border-top:1px solid rgba(46,46,46,.4);}
+.ev-item{display:flex;align-items:center;gap:14px;padding:6px 0;border-bottom:1px solid rgba(46,46,46,.35);font-size:12px;}
+.ev-item:last-of-type{border-bottom:none;}
+.ev-date{color:var(--yw);font-weight:600;min-width:85px;}.ev-qtd{color:var(--tx);font-weight:600;min-width:55px;}.ev-obs{color:var(--t2);flex:1;font-size:11px;}
+.prog-wrap{display:flex;align-items:center;gap:6px;margin-top:5px;}.prog-bar{flex:1;height:3px;background:var(--s3);border-radius:2px;overflow:hidden;min-width:60px;}.prog-fill{height:100%;border-radius:2px;}.prog-pct{font-size:10px;color:var(--t2);min-width:28px;}
+.lanc-sel-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(232,197,71,.07);border-top:1px solid rgba(232,197,71,.18);flex-wrap:wrap;}
+.lote-row{padding:9px 0;border-bottom:1px solid var(--bd);}.lote-row:last-child{border-bottom:none;}
+.lote-main{display:flex;align-items:center;gap:10px;}
+.lote-obs-wrap{display:none;padding:6px 0 2px 0;}.lote-obs-wrap.open{display:block;}
+/* ===== KANBAN ===== */
+.kb-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start;}
+.kb-col{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:0;overflow:hidden;}
+.kb-col-hd{padding:12px 14px;font-weight:600;font-size:13px;letter-spacing:.4px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;}
+.kb-col-hd .kb-cnt{background:rgba(255,255,255,.12);border-radius:20px;padding:1px 8px;font-size:11px;font-weight:600;}
+.kb-col-body{padding:10px;display:flex;flex-direction:column;gap:8px;min-height:80px;}
+.kb-card{background:var(--s2);border:1px solid var(--bd);border-radius:7px;padding:11px 12px;}
+.kb-card-modelo{font-weight:500;font-size:14px;margin-bottom:6px;color:#FFFFFF;}
+.kb-card-row{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);margin-bottom:3px;}
+.kb-card-row span:last-child{color:var(--tx);font-weight:500;}
+.kb-badge-atrasado{display:inline-block;background:rgba(224,122,107,.18);color:var(--rd);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:600;margin-top:5px;}
+.kb-badge-prazo{display:inline-block;background:rgba(107,163,131,.14);color:var(--gn);border:1px solid rgba(107,163,131,.3);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:600;margin-top:5px;}
+.kb-badge-hoje{display:inline-block;background:rgba(217,154,92,.14);color:var(--or);border:1px solid rgba(217,154,92,.3);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:600;margin-top:5px;}
+.kb-empty{color:var(--t3);font-size:12px;text-align:center;padding:14px 0;}
+.kb-col-cortador{border-top:3px solid var(--pu);}
+.kb-col-agfac{border-top:3px solid var(--yw);}
+.kb-col-emprod{border-top:3px solid var(--bl);}
+.kb-col-conserto{border-top:3px solid var(--or);}
+.kb-col-acabamento{border-top:3px solid var(--gn);}
+.kb-col-concluido{border-top:3px solid var(--gn);}
+@media(max-width:640px){.kb-board{grid-template-columns:1fr;}}
+
+/* ===== MENU LATERAL (Grafite) ===== */
+.side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:#141416;border-right:1px solid var(--bd);padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;z-index:90;overflow:hidden;transition:width .2s ease}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px;margin-bottom:20px}
+.side .brand{padding-left:8px;font-weight:600;font-size:15px;color:var(--tx);white-space:nowrap}
+.side .brand span{color:var(--t3);font-weight:400;font-size:15px;margin-left:0}
+.side-tg{flex:0 0 40px;width:40px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--t2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .15s,color .15s}
+.side-tg:hover{background:#1C1C20;color:var(--tx)}
+.side-g{font-size:12px;color:var(--t3);padding:0 8px 8px;white-space:nowrap}
+.side-nav{display:flex;flex-direction:column;gap:2px;margin-bottom:20px}
+.side .nb,.mn .nb{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;font-size:13px;color:var(--t2);background:transparent;border:0;cursor:pointer;white-space:nowrap;text-align:left;font-family:'Geist',system-ui,sans-serif;transition:background-color .15s,color .15s}
+.side .nb svg,.mn .nb svg{flex:0 0 18px}
+.side .nb:hover{background:#1C1C20;color:var(--tx)}
+.side .nb.active{background:#232327;color:var(--tx)}
+.side-foot{margin-top:auto;border-top:1px solid var(--bd);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.side-foot .user-email{font-size:12px;color:var(--t3);padding:0 10px;max-width:none}
+body.menu-mini{--sw:64px}
+body.menu-mini .side .brand,body.menu-mini .side-g,body.menu-mini .side .nb span,body.menu-mini .side-foot .user-email{display:none}
+body.menu-mini .side-top{justify-content:center}
+.ct{margin-left:var(--sw);max-width:none;padding:32px;transition:margin-left .2s ease}
+.ct>div{max-width:1440px;margin-left:auto;margin-right:auto}
+.mn{display:none}
+.mn .nb span{display:inline}
+.st{font-size:24px;font-weight:500;letter-spacing:-.01em}
+.ss{font-size:13px;color:var(--t3);margin-top:4px}
+.card,.card0{border-radius:12px}
+.stat{background:var(--s1);border-radius:12px;padding:20px}
+.sv{font-weight:500}
+.chip{border-radius:6px}
+.login-err:empty{display:none}
+.login-brand{color:var(--tx);font-weight:600;font-size:20px}
+.login-brand span{color:var(--t3);font-weight:400}
+.md-t{color:var(--tx);font-weight:500;font-size:17px}
+.login-box,.md{border-radius:16px}
+.fi input,.fi select,.fi textarea{background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:13px;height:36px;padding:0 10px;outline:none;box-sizing:border-box;width:100%}
+.fi textarea{height:auto;min-height:72px;padding:8px 10px}
+.flt input,.flt select{height:36px;border-radius:8px;font-size:13px}
+td,.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--yw);outline-offset:2px}
+@media(max-width:640px){.side{display:none}.ct{margin-left:0;padding:16px}.mn{display:flex;position:sticky;top:0;z-index:90;background:#141416;border-bottom:1px solid var(--bd)}.mn .nb svg{display:none}}
+</style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div class="login-screen show" id="login-screen">
+  <div class="login-box">
+    <div class="login-brand">Lorena Vieira <span>· produção</span></div>
+    <div class="login-sub">Gestão de confecção</div>
+    <div class="fi" style="margin-bottom:12px">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email">
+    </div>
+    <div class="fi" style="margin-bottom:4px">
+      <label>Senha</label>
+      <input type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')fazerLogin()">
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <button class="btn by" style="width:100%;margin-top:16px;padding:11px" onclick="fazerLogin()" id="btn-login">Entrar</button>
+  </div>
+</div>
+<aside class="side" id="side">
+  <div class="side-top"><div class="brand">Lorena Vieira <span>· produção</span></div><button class="side-tg" onclick="toggleMenu()" aria-label="Recolher ou abrir menu" title="Recolher ou abrir menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"/></svg></button></div>
+  <div class="side-g">Produção</div>
+  <nav class="side-nav"><button class="nb active" onclick="P('dash')" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Dashboard</span></button><button class="nb" onclick="P('cortes')" title="Cortes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span>Cortes</span></button><button class="nb" onclick="P('faccoes')" title="Facções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V8l6 4V8l6 4V4h8v16zM17 16h1M12 16h1M7 16h1"/></svg><span>Facções</span></button><button class="nb" onclick="P('acabamentos')" title="Acabamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Acabamento</span></button><button class="nb" onclick="P('kanban')" title="Kanban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18"/></svg><span>Kanban</span></button></nav>
+  <div class="side-g">Gestão</div>
+  <nav class="side-nav"><button class="nb" onclick="P('pagamentos')" title="Pagamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20"/></svg><span>Pagamentos</span></button><button class="nb" onclick="P('relatorios')" title="Relatórios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg><span>Relatórios</span></button><button class="nb" onclick="P('lancamentos')" title="Lançamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span>Lançamentos</span></button></nav>
+  <div class="side-foot"><span class="user-email" id="user-email"></span><button class="nb" onclick="fazerLogout()" title="Sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button></div>
+</aside>
+<div class="mn"><button class="nb active" onclick="P('dash')" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Dashboard</span></button><button class="nb" onclick="P('cortes')" title="Cortes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span>Cortes</span></button><button class="nb" onclick="P('faccoes')" title="Facções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V8l6 4V8l6 4V4h8v16zM17 16h1M12 16h1M7 16h1"/></svg><span>Facções</span></button><button class="nb" onclick="P('acabamentos')" title="Acabamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Acabamento</span></button><button class="nb" onclick="P('kanban')" title="Kanban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18"/></svg><span>Kanban</span></button><button class="nb" onclick="P('pagamentos')" title="Pagamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20"/></svg><span>Pagamentos</span></button><button class="nb" onclick="P('relatorios')" title="Relatórios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg><span>Relatórios</span></button><button class="nb" onclick="P('lancamentos')" title="Lançamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span>Lançamentos</span></button><button class="nb" onclick="fazerLogout()">Sair</button></div>
+<div class="ct">
+
+<!-- DASHBOARD -->
+<div id="pg-dash">
+  <div class="sh">
+    <div><div class="st">Dashboard</div><div class="ss" id="d-mes"></div></div>
+    <button class="btn bg bsm" onclick="loadDash()">↻ Atualizar</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="sl">Peças Cortadas/Mês</div><div class="sv" style="color:var(--yw)" id="d1">—</div></div>
+    <div class="stat"><div class="sl">Ag. Facção</div><div class="sv" id="d2">—</div></div>
+    <div class="stat"><div class="sl">Lotes em Atraso</div><div class="sv" style="color:var(--rd)" id="d3">—</div></div>
+    <div class="stat"><div class="sl">A Pagar — Cortes</div><div class="sv" style="color:var(--gn)" id="d4">—</div></div>
+    <div class="stat"><div class="sl">A Pagar — Facções</div><div class="sv" style="color:var(--gn)" id="d5">—</div></div>
+    <div class="stat"><div class="sl">Lotes Ativos</div><div class="sv" id="d6">—</div></div>
+  </div>
+
+  <!-- RELATÓRIO POR LANÇAMENTO -->
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:14px">Relatório por Lançamento</div>
+    <div style="font-size:11px;color:var(--t2);margin-bottom:14px">Peças cortadas agrupadas pelo mês de lançamento planejado.</div>
+    <div class="fg" style="margin-bottom:14px">
+      <div class="fi"><label>Mês de Lançamento</label><select id="rel-lanc-mes"><option value="">Selecione o mês...</option></select></div>
+      <div class="fi" style="justify-content:flex-end;padding-top:18px"><button class="btn by" onclick="gerarRelLancamento()">Gerar Relatório</button></div>
+    </div>
+    <div id="rel-lanc-result"></div>
+  </div>
+
+  <div class="gc2">
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;margin-bottom:12px">Cortes no Cortador</div>
+      <div id="d-no-corte"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;margin-bottom:12px">Cortes na Facção</div>
+      <div id="d-na-fac"></div>
+    </div>
+  </div>
+  <div class="gc2">
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;margin-bottom:12px">Aguardando Envio p/ Facção</div>
+      <div id="d-ag"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;margin-bottom:12px">Lotes com Atraso</div>
+      <div id="d-pend"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CORTES -->
+<div id="pg-cortes" style="display:none">
+  <div class="sh">
+    <div><div class="st">Cortes</div><div class="ss">Registro de cortes de produção</div></div>
+    <button class="btn by" onclick="abrirCorte()">+ Novo Corte</button>
+  </div>
+  <div class="flt">
+    <select id="fc-mes" onchange="renderCortes()"><option value="">Todos os meses</option></select>
+    <input type="text" id="fc-col" placeholder="COLEÇÃO..." oninput="this.value=this.value.toUpperCase();renderCortes()" style="width:120px;text-transform:uppercase">
+    <input type="text" id="fc-mod" placeholder="Buscar modelo" oninput="this.value=this.value.toUpperCase();renderCortes()" style="width:140px;text-transform:uppercase">
+    <select id="fc-st" onchange="renderCortes()">
+      <option value="">Todos os status</option>
+      <option>Aguardando Retorno</option>
+      <option>Concluído / Ag. Pagamento</option>
+      <option>Concluído / Pago</option>
+      <option>Em Produção</option>
+      <option>Ag. Fechamento Mensal</option>
+      <option>Concluído</option>
+    </select>
+  </div>
+  <div class="card0"><div class="tw"><table>
+    <thead><tr><th>#</th><th>Data</th><th>Coleção</th><th>Modelo</th><th>Tipo</th><th>Prev.</th><th>Cortado</th><th>Custo</th><th>Cortador</th><th>Status</th><th></th></tr></thead>
+    <tbody id="tb-cortes"><tr><td colspan="11" class="nd"><span class="sp"></span></td></tr></tbody>
+  </table></div></div>
+  <div id="cortes-tot" style="text-align:right;color:var(--t3);font-size:11px;margin-top:6px"></div>
+</div>
+
+<!-- FACCOES -->
+<div id="pg-faccoes" style="display:none">
+  <div class="sh">
+    <div><div class="st">Facções</div><div class="ss">Lotes em produção externa</div></div>
+  </div>
+  <div class="flt">
+    <select id="ff-st" onchange="renderFaccoes()">
+      <option value="ativos">Ativos</option>
+      <option value="">Todos</option>
+      <option>Aguardando Facção</option>
+      <option>Em Produção</option>
+      <option>Ret. Conserto / Ag. Pagamento</option>
+      <option>Ret. Conserto / Pag. Parcial</option>
+      <option>Concluído / Ag. Pagamento</option>
+      <option>Concluído / Pag. Parcial</option>
+      <option>Concluído / Pago</option>
+    </select>
+    <input type="text" id="ff-fac" placeholder="FACÇÃO..." oninput="this.value=this.value.toUpperCase();renderFaccoes()" style="width:130px;text-transform:uppercase">
+    <input type="text" id="ff-mod" placeholder="Buscar modelo" oninput="this.value=this.value.toUpperCase();renderFaccoes()" style="width:140px;text-transform:uppercase">
+  </div>
+  <div class="card0"><div class="tw"><table>
+    <thead><tr><th>Modelo</th><th>Coleção</th><th>Tipo</th><th>Cortado</th><th>Enviado</th><th>Retorno</th><th>Conserto</th><th>Facção</th><th>Vlr/Pç</th><th>Envio</th><th>Ret. Prev.</th><th>Prazo</th><th>Status</th><th class="sticky-col"></th></tr></thead>
+    <tbody id="tb-faccoes"><tr><td colspan="14" class="nd"><span class="sp"></span></td></tr></tbody>
+  </table></div></div>
+</div>
+
+<!-- PAGAMENTOS -->
+<div id="pg-pagamentos" style="display:none">
+  <div class="sh"><div><div class="st">Pagamentos</div><div class="ss">Cortes e facções aprovados</div></div></div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPayTab('pagar')">Aguardando Pagamento</button>
+    <button class="tab" onclick="showPayTab('historico')">Histórico de Lotes</button>
+  </div>
+  <div id="pt-pagar">
+    <div id="pay-lista"><div class="nd"><span class="sp"></span></div></div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-size:10px;color:var(--t3);text-transform:uppercase;font-weight:600">TOTAL SELECIONADO</div>
+          <div style="font-size:26px;font-weight:600;color:var(--gn);margin-top:4px" id="pay-total">R$ 0,00</div>
+        </div>
+        <button class="btn by" onclick="gerarLotePgto()" id="btn-gerar" disabled>Gerar Lote de Pagamento</button>
+      </div>
+    </div>
+  </div>
+  <div id="pt-historico" style="display:none">
+    <div id="pay-hist"><div class="nd"><span class="sp"></span></div></div>
+  </div>
+</div>
+
+<!-- RELATORIOS -->
+<div id="pg-relatorios" style="display:none">
+  <div class="sh">
+    <div><div class="st">Relatórios</div></div>
+    <button class="btn bg bsm" onclick="loadRel()">↻ Atualizar</button>
+  </div>
+
+  <!-- RELATÓRIO DE COLEÇÃO -->
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:14px">Relatório por Coleção / Período</div>
+    <div class="fg" style="margin-bottom:14px">
+      <div class="fi"><label>Data Inicial</label><input type="date" id="rel-dt-ini"></div>
+      <div class="fi"><label>Data Final</label><input type="date" id="rel-dt-fim"></div>
+      <div class="fi"><label>Coleção</label><select id="rel-colecao"><option value="">Todas</option></select></div>
+      <div class="fi"><label>Status</label>
+        <select id="rel-status">
+          <option value="">Todos</option>
+          <option>Aguardando Retorno</option>
+          <option>Concluído / Ag. Pagamento</option>
+          <option>Concluído / Pago</option>
+          <option>Em Produção</option>
+        </select>
+      </div>
+      <div class="fi" style="justify-content:flex-end;padding-top:18px">
+        <button class="btn by" onclick="gerarRelColecao()">Gerar Relatório</button>
+      </div>
+    </div>
+    <div id="rel-colecao-result"></div>
+  </div>
+
+  <div class="gc2">
+    <div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:14px">Lead Time por Tipo de Peça</div><div id="rel-tipo"></div></div>
+    <div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:14px">Lead Time por Facção</div><div id="rel-fac"></div></div>
+  </div>
+  <div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:14px">Preço Médio por Tipo de Peça (Facção)</div><div id="rel-preco"></div></div>
+  <div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:14px">Histórico de Pagamentos</div><div id="rel-pgtos"></div></div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:14px">Fechamento Mensal — Corte Interno</div>
+    <p style="font-size:12px;color:var(--t2);margin-bottom:14px">Informe o salário do mês para distribuir o custo proporcionalmente entre todos os cortes internos do período.</p>
+    <div class="fg" style="margin-bottom:14px">
+      <div class="fi"><label>Mês *</label><input type="month" id="fech-mes"></div>
+      <div class="fi"><label>Salário Total (R$) *</label><input type="number" id="fech-salario" step="0.01" min="0" placeholder="4000.00"></div>
+      <div class="fi" style="justify-content:flex-end;padding-top:18px">
+        <button class="btn by" onclick="executarFechamento()">Fechar Mês</button>
+      </div>
+    </div>
+    <div id="fech-preview" style="font-size:12px;color:var(--t2)"></div>
+    <div style="margin-top:16px;font-size:12px;font-weight:600;color:var(--t3)">HISTÓRICO DE FECHAMENTOS</div>
+    <div id="fech-historico" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<!-- ACABAMENTO -->
+<div id="pg-acabamentos" style="display:none">
+  <div class="sh">
+    <div><div class="st">Acabamento</div><div class="ss">Controle de acabamento de peças</div></div>
+    <button class="btn by" onclick="abrirNovoAcabamento()">+ Novo Acabamento</button>
+  </div>
+  <div class="flt">
+    <select id="fa-st" onchange="renderAcabamentos()">
+      <option value="">Todos</option>
+      <option>Em Acabamento</option>
+      <option>Concluído / Ag. Pagamento</option>
+      <option>Concluído / Pago</option>
+    </select>
+    <input type="text" id="fa-acab" placeholder="ACABADOR..." oninput="this.value=this.value.toUpperCase();renderAcabamentos()" style="width:140px;text-transform:uppercase">
+    <input type="text" id="fa-mod" placeholder="Buscar modelo" oninput="this.value=this.value.toUpperCase();renderAcabamentos()" style="width:140px;text-transform:uppercase">
+  </div>
+  <div class="card0"><div class="tw"><table>
+    <thead><tr><th>Modelo</th><th>Coleção</th><th>Acabador</th><th>Qtd</th><th>Vlr/Pç</th><th>Total</th><th>Envio</th><th>Ret. Prev.</th><th>Prazo</th><th>Status</th><th></th></tr></thead>
+    <tbody id="tb-acabamentos"><tr><td colspan="11" class="nd"><span class="sp"></span></td></tr></tbody>
+  </table></div></div>
+</div>
+
+
+<!-- LANCAMENTOS -->
+<div id="pg-lancamentos" style="display:none">
+  <div class="sh">
+    <div><div class="st">Lançamentos</div><div class="ss">Controle de datas e quantidades lançadas por modelo</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn bg bsm" onclick="abrirImpLanc()">&#8595; Importar Acabamento</button>
+      <button class="btn bg bsm" onclick="abrirManualLanc()">+ Manual</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="sl">Total Modelos</div><div class="sv" id="ls-tot">&#8212;</div></div>
+    <div class="stat"><div class="sl">Pendente</div><div class="sv" style="color:var(--rd)" id="ls-pend">&#8212;</div></div>
+    <div class="stat"><div class="sl">Parcial</div><div class="sv" style="color:var(--or)" id="ls-parc">&#8212;</div></div>
+    <div class="stat"><div class="sl">Completo</div><div class="sv" style="color:var(--gn)" id="ls-comp">&#8212;</div></div>
+    <div class="stat"><div class="sl">Pcs a Lancar</div><div class="sv" style="color:var(--or)" id="ls-alc">&#8212;</div></div>
+  </div>
+  <div class="flt">
+    <input type="text" id="lf-srch" placeholder="BUSCAR MODELO..." oninput="this.value=this.value.toUpperCase();renderLanc()" style="width:170px">
+    <select id="lf-col" onchange="renderLanc()"><option value="">Todas as coleções</option></select>
+    <select id="lf-st" onchange="renderLanc()"><option value="">Todos os status</option><option>Pendente</option><option>Parcial</option><option>Completo</option></select>
+    <select id="lf-mes" onchange="renderLanc()"><option value="">Todos os meses de lançamento</option></select>
+    <span id="lf-info" style="font-size:11px;color:var(--t3);align-self:center;margin-left:4px"></span>
+  </div>
+  <div class="card0"><div class="tw"><table style="min-width:820px">
+    <thead><tr>
+      <th style="width:30px"><input type="checkbox" id="lanc-chk-all" onchange="lancCheckAll(this.checked)" style="accent-color:var(--yw);width:14px;height:14px;cursor:pointer"></th>
+      <th style="width:30px"></th>
+      <th>REF</th><th>Modelo</th><th>Coleção</th>
+      <th>Total</th><th>Lançado</th><th>A Lançar</th>
+      <th>Status</th><th>Datas Lançadas</th><th></th>
+    </tr></thead>
+    <tbody id="tb-lanc"><tr><td colspan="11" class="nd"><span class="sp"></span></td></tr></tbody>
+  </table></div></div>
+</div>
+
+<!-- KANBAN -->
+<div id="pg-kanban" style="display:none">
+  <div class="sh">
+    <div><div class="st">Kanban de Produção</div><div class="ss" id="kb-upd"></div></div>
+    <button class="btn bg bsm" onclick="loadKanban()">↻ Atualizar</button>
+  </div>
+  <div id="kb-board" class="kb-board"></div>
+</div>
+
+</div><!-- /ct -->
+
+<!-- MODAL ACABAMENTO -->
+<div class="mo" id="mo-acabamento">
+  <div class="md">
+    <div class="md-t" id="mo-acab-titulo">Novo Acabamento</div>
+    <input type="hidden" id="acab-id">
+    <div class="fg">
+      <div class="fi" style="grid-column:1/-1"><label>Lote de Facção *</label>
+        <select id="acab-lote"><option value="">Selecione um lote...</option></select>
+      </div>
+      <div class="fi"><label>Acabador *</label><input type="text" id="acab-acabador" placeholder="Nome..."></div>
+      <div class="fi"><label>Qtd Peças *</label><input type="number" id="acab-qtd" min="1"></div>
+      <div class="fi"><label>Valor por Peça (R$) *</label><input type="number" id="acab-vlr" step="0.01" min="0" oninput="calcAcabamento()"></div>
+      <div class="fi"><label>Data de Envio *</label><input type="date" id="acab-data"></div>
+      <div class="fi"><label>Prazo (dias) *</label><input type="number" id="acab-prazo" min="1" value="3"></div>
+      <div class="fi" style="grid-column:1/-1"><label>Observação</label><input type="text" id="acab-obs" placeholder="Observações..."></div>
+    </div>
+    <div id="acab-calc" style="background:var(--s2);border-radius:8px;padding:12px;font-size:12px;margin-top:10px"></div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-acabamento')">Cancelar</button>
+      <button class="btn by" onclick="salvarAcabamento()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RETORNO ACABAMENTO -->
+<div class="mo" id="mo-ret-acab">
+  <div class="md">
+    <div class="md-t" id="mo-ret-acab-titulo">Retorno do Acabamento</div>
+    <input type="hidden" id="ra-id">
+    <div id="ra-info" style="background:var(--s2);border-radius:8px;padding:10px;font-size:12px;color:var(--t2);margin-bottom:14px"></div>
+    <div class="fg">
+      <div class="fi"><label>Data de Retorno *</label><input type="date" id="ra-data"></div>
+      <div class="fi"><label>Observação</label><input type="text" id="ra-obs" placeholder="Observações..."></div>
+    </div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-ret-acab')">Cancelar</button>
+      <button class="btn by" onclick="salvarRetornoAcab()">Confirmar Retorno</button>
+    </div>
+  </div>
+</div>
+<div class="mo" id="mo-corte">
+  <div class="md">
+    <div class="md-t" id="mo-corte-titulo">Novo Corte</div>
+    <input type="hidden" id="cc-id">
+    <div class="fg">
+      <div class="fi"><label>Data *</label><input type="date" id="cc-data"></div>
+      <div class="fi"><label>Número do Corte *</label><input type="text" id="cc-num" placeholder="001"></div>
+      <div class="fi" style="grid-column:1/-1">
+        <label>Coleção *</label>
+        <select id="cc-col-sel" onchange="handleColecaoSelect()" style="margin-bottom:6px">
+          <option value="">Selecione ou crie nova...</option>
+        </select>
+        <input type="text" id="cc-col" placeholder="DIGITE O NOME DA COLEÇÃO..." style="display:none" oninput="this.value=this.value.toUpperCase();verificarColecaoSimilar(this.value)">
+        <div id="cc-col-aviso" style="font-size:11px;color:var(--or);margin-top:4px;display:none"></div>
+      </div>
+      <div class="fi"><label>Referência (número) *</label><input type="number" id="cc-refnum" placeholder="3582" min="1"></div>
+      <div class="fi"><label>Nome do Modelo *</label><input type="text" id="cc-mod" placeholder="BLUSA RENATA"></div>
+      <div class="fi"><label>Tipo de Peça *</label>
+        <select id="cc-tipo"><option value="">Selecione...</option><option>Blusa</option><option>Camisa</option><option>Camiseta</option><option>Short</option><option>Bermuda</option><option>Vestido</option><option>Calça</option><option>Macacão</option><option>Colete</option><option>Body</option><option>Conjunto</option><option>Saia</option><option>Blazer</option><option>Jaqueta</option><option>Parka</option><option>Capa</option><option>Outro</option></select>
+      </div>
+      <div class="fi"><label>Qtd Pretendida *</label><input type="number" id="cc-qtdp" min="1"></div>
+      <div class="fi"><label>Cortador</label><input type="text" id="cc-cort" placeholder="Nome..."></div>
+      <div class="fi" style="grid-column:1/-1">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="cc-externo" style="width:16px;height:16px;accent-color:var(--yw)">
+          <span>Corte Externo (gera pagamento)</span>
+        </label>
+        <div style="font-size:10px;color:var(--t3);margin-top:3px">Desmarcado = corte interno (custo fechado mensalmente)</div>
+      </div>
+    </div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-corte')">Cancelar</button>
+      <button class="btn by" onclick="salvarCorte()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RETORNO CORTE -->
+<div class="mo" id="mo-retcorte">
+  <div class="md">
+    <div class="md-t" id="mo-retcorte-titulo">Retorno do Corte</div>
+    <input type="hidden" id="rc-id">
+    <p style="font-size:12px;color:var(--t2);margin-bottom:16px">Confirme a quantidade real cortada e o custo. O cortador será enviado para pagamento e as peças migram automaticamente para a aba Facções.</p>
+    <div class="fg">
+      <div class="fi"><label>Qtd Real Cortada *</label><input type="number" id="rc-qtd" min="1"></div>
+      <div class="fi"><label>Data de Retorno *</label><input type="date" id="rc-data"></div>
+      <div class="fi"><label>Custo Total do Corte (R$) *</label><input type="number" id="rc-custo" step="0.01" min="0"></div>
+      <div class="fi" style="grid-column:1/-1"><label>Observação</label><input type="text" id="rc-obs" placeholder="Observações..."></div>
+    </div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-retcorte')">Cancelar</button>
+      <button class="btn by" onclick="finalizarCorte()">Finalizar Corte</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ENVIO FACCAO -->
+<div class="mo" id="mo-envfac">
+  <div class="md">
+    <div class="md-t" id="mo-envfac-titulo">Enviar para Facção</div>
+    <input type="hidden" id="ef-id">
+    <p style="font-size:12px;color:var(--t2);margin-bottom:16px" id="ef-info"></p>
+    <div class="fg">
+      <div class="fi"><label>Data de Envio *</label><input type="date" id="ef-data"></div>
+      <div class="fi"><label>Facção *</label><input type="text" id="ef-fac" placeholder="Nome da facção"></div>
+      <div class="fi"><label>Qtd Enviada *</label><input type="number" id="ef-qtd" min="1"></div>
+      <div class="fi"><label>Valor por Peça (R$) *</label><input type="number" id="ef-vlr" step="0.01" min="0"></div>
+      <div class="fi"><label>Prazo (dias) *</label><input type="number" id="ef-prazo" min="1" value="7"></div>
+    </div>
+    <div style="margin-top:12px">
+      <div style="font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Fretes (opcional)</div>
+      <div id="ef-fretes-lista"></div>
+      <button class="btn bg bsm" onclick="addFreteEnvio()" style="margin-top:6px">+ Adicionar Frete</button>
+    </div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-envfac')">Cancelar</button>
+      <button class="btn by" onclick="salvarEnvio()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RETORNO FACCAO -->
+<div class="mo" id="mo-retfac">
+  <div class="md">
+    <div class="md-t" id="mo-retfac-titulo">Registrar Retorno da Facção</div>
+    <input type="hidden" id="rf-lote-id">
+    <input type="hidden" id="rf-vlr-peca">
+    <input type="hidden" id="rf-qtd-enviada">
+    <div id="rf-info" style="font-size:12px;color:var(--t2);margin-bottom:14px;background:var(--s2);padding:10px;border-radius:6px"></div>
+    <div class="fg" style="margin-bottom:14px">
+      <div class="fi"><label>Qtd OK (aprovadas) *</label><input type="number" id="rf-qtd-ok" min="0" value="0" oninput="calcRetorno()"></div>
+      <div class="fi"><label>Qtd Perdida</label><input type="number" id="rf-qtd-perd" min="0" value="0" oninput="calcRetorno()" placeholder="0"></div>
+      <div class="fi"><label>Qtd Ret. Conserto</label><input type="number" id="rf-qtd-cons" min="0" value="0" oninput="calcRetorno()" readonly style="opacity:.6"></div>
+      <div class="fi"><label>Data de Retorno *</label><input type="date" id="rf-data"></div>
+      <div class="fi"><label>Desconto Total (R$)</label><input type="number" id="rf-desc" step="0.01" min="0" value="0" oninput="calcRetorno();toggleObsRetorno()"></div>
+      <div class="fi"><label>Acréscimo (R$)</label><input type="number" id="rf-acres" step="0.01" min="0" value="0" oninput="calcRetorno();toggleObsRetorno()"></div>
+      <div class="fi" style="grid-column:1/-1" id="rf-obs-perda-wrap" style="display:none"><label>Motivo da Perda</label><input type="text" id="rf-obs-perda" placeholder="EX: TECIDO INSUFICIENTE, PEÇA DANIFICADA..."></div>
+      <div class="fi" style="grid-column:1/-1"><label id="rf-obs-label">Observação</label><input type="text" id="rf-obs" placeholder="Ex: acréscimo por urgência..."></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Fretes (opcional)</div>
+      <div id="rf-fretes-lista"></div>
+      <button class="btn bg bsm" onclick="addFreteRetorno()" style="margin-top:6px">+ Adicionar Frete</button>
+    </div>
+    <div id="rf-calc" style="background:var(--s2);border-radius:8px;padding:12px;font-size:12px;margin-bottom:4px"></div>
+    <div id="rf-motivo-wrap" style="display:none;margin-bottom:12px">
+      <div style="font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:8px">O que acontece com as peças restantes?</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px;background:var(--s2);border-radius:8px;border:1px solid var(--bd)">
+          <input type="radio" name="rf-motivo" id="rf-motivo-prod" value="producao" checked style="accent-color:var(--yw);width:16px;height:16px">
+          <div><div style="font-size:12px;font-weight:600">Ainda em produção</div><div style="font-size:11px;color:var(--t2)">Continuando normalmente, vai mandar mais</div></div>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px;background:var(--s2);border-radius:8px;border:1px solid var(--bd)">
+          <input type="radio" name="rf-motivo" id="rf-motivo-cons" value="conserto" style="accent-color:var(--rd);width:16px;height:16px">
+          <div><div style="font-size:12px;font-weight:600">Retorno para conserto</div><div style="font-size:11px;color:var(--t2)">Voltou com defeito, precisa de conserto</div></div>
+        </label>
+      </div>
+    </div>
+    <div id="rf-redir-btn" style="display:none;margin-bottom:8px">
+      <button class="btn bor bsm" onclick="abrirRedirecionamento()" style="width:100%">↪ Redirecionar peças pendentes para outra Facção</button>
+    </div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-retfac')">Cancelar</button>
+      <button class="btn by" onclick="salvarRetornoFac()">Salvar Retorno</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REDIRECIONAMENTO -->
+<div class="mo" id="mo-redir">
+  <div class="md">
+    <div class="md-t">↪ Redirecionar para Nova Facção</div>
+    <input type="hidden" id="rd-corte-id">
+    <input type="hidden" id="rd-qtd">
+    <input type="hidden" id="rd-lote-origem-id">
+    <div id="rd-info" style="background:var(--s2);border-radius:8px;padding:10px;font-size:12px;color:var(--t2);margin-bottom:16px"></div>
+    <div class="fg">
+      <div class="fi"><label>Data de Envio *</label><input type="date" id="rd-data"></div>
+      <div class="fi"><label>Nova Facção *</label><input type="text" id="rd-fac" placeholder="Nome da facção"></div>
+      <div class="fi"><label>Valor por Peça (R$) *</label><input type="number" id="rd-vlr" step="0.01" min="0"></div>
+      <div class="fi"><label>Prazo (dias) *</label><input type="number" id="rd-prazo" min="1" value="7"></div>
+      <div class="fi" style="grid-column:1/-1"><label>Observação</label><input type="text" id="rd-obs" placeholder="Ex: peças com problema de corte, redirecionadas após conserto..."></div>
+    </div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-redir')">Cancelar</button>
+      <button class="btn by" onclick="salvarRedirecionamento()">Confirmar Envio</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALHE REFERENCIA -->
+<div class="mo" id="mo-detalhe">
+  <div class="md" style="max-width:640px">
+    <div class="md-t" id="mo-det-titulo">Vida da Referência</div>
+    <div id="mo-det-content"></div>
+    <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-detalhe')">Fechar</button></div>
+  </div>
+</div>
+
+<!-- MODAL DETALHE PAGAMENTO -->
+<div class="mo" id="mo-detpgto">
+  <div class="md" style="max-width:640px">
+    <div class="md-t" id="mo-detpgto-titulo">Detalhe do Pagamento</div>
+    <div id="mo-detpgto-content"></div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-detpgto')">Fechar</button>
+      <button class="btn by" onclick="imprimirLote()">Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CANCELAMENTO PAGAMENTO -->
+<div class="mo" id="mo-cancel">
+  <div class="md" style="max-width:460px">
+    <div class="md-t" style="color:var(--rd)">Cancelar Pagamento</div>
+    <input type="hidden" id="cancel-item-id">
+    <input type="hidden" id="cancel-pgto-id">
+    <input type="hidden" id="cancel-pgto-data">
+    <input type="hidden" id="cancel-pgto-total">
+    <p style="font-size:12px;color:var(--t2);margin-bottom:16px">O item voltará para a fila de pagamentos. Informe o motivo obrigatoriamente.</p>
+    <div class="fi">
+      <label>Justificativa *</label>
+      <textarea id="cancel-justif" rows="3" placeholder="Descreva o motivo do cancelamento..." style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:12px;padding:8px 10px;outline:none;width:100%;resize:vertical"></textarea>
+    </div>
+    <div class="md-f">
+      <button class="btn bg" onclick="fecharModal('mo-cancel')">Voltar</button>
+      <button class="btn br" onclick="confirmarCancelamento()">Confirmar Cancelamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS LANCAMENTOS -->
+<div class="mo" id="mo-lanc-add"><div class="md" style="max-width:460px"><div class="md-t" id="mla-title">Registrar Lançamento</div><div style="font-size:11px;color:var(--t2);margin-bottom:14px" id="mla-sub"></div><div class="fg"><div class="fi"><label>Data *</label><input type="date" id="la-data"></div><div class="fi"><label>Quantidade *</label><input type="number" id="la-qtd" min="1" placeholder="Ex: 45"></div><div class="fi" style="grid-column:1/-1"><label>Observação (opcional)</label><input type="text" id="la-obs" placeholder="Ex: Exceto cor branca"></div></div><div id="la-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-add')">Cancelar</button><button class="btn by" id="la-btn" onclick="salvarLancEvt()">Registrar</button></div></div></div>
+<div class="mo" id="mo-lanc-col"><div class="md" style="max-width:420px"><div class="md-t">Alterar Coleção</div><div style="font-size:11px;color:var(--t2);margin-bottom:14px" id="mlc-sub"></div><div class="fg"><div class="fi"><label>Coleção Original</label><input type="text" id="lc-orig" readonly style="opacity:.5"></div><div class="fi"><label>Nova Coleção *</label><input type="text" id="lc-nova" placeholder="Ex: JULHO 2026" oninput="this.value=this.value.toUpperCase()"></div></div><div id="lc-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-col')">Cancelar</button><button class="btn by" onclick="salvarColLanc()">Salvar</button></div></div></div>
+<div class="mo" id="mo-lanc-imp"><div class="md" style="max-width:580px"><div class="md-t">Importar do Acabamento</div><div style="font-size:11px;color:var(--t2);margin-bottom:10px">Modelos com facção ou acabamento pagos — existentes não serão sobrescritos.</div><div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap"><input type="text" id="li-srch" placeholder="Buscar modelo..." oninput="filtrarImpLanc()" style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:12px;padding:6px 10px;outline:none;flex:1;min-width:140px"><button class="btn bg bsm" onclick="impLancToggle(true)">Selecionar todos</button><button class="btn bg bsm" onclick="impLancToggle(false)">Nenhum</button><span id="li-cnt" style="font-size:11px;color:var(--t2);align-self:center"></span></div><div style="margin-bottom:8px"><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:11px;color:var(--t2)"><input type="checkbox" id="li-show-exist" onchange="filtrarImpLanc()" style="accent-color:var(--yw);width:13px;height:13px"><span id="li-exist-label">Mostrar já existentes</span></label></div><div id="li-lista" style="max-height:320px;overflow-y:auto;border:1px solid var(--bd);border-radius:6px;padding:0 10px"><div class="nd"><span class="sp"></span>Buscando...</div></div><div id="li-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-imp')">Cancelar</button><button class="btn bg" id="li-btn" onclick="confirmarImpLanc()">Importar</button><button class="btn by" id="li-btn2" onclick="impELancar()">&#8593; Importar e Lançar</button></div></div></div>
+<div class="mo" id="mo-lanc-man"><div class="md" style="max-width:440px"><div class="md-t">Adicionar Modelo</div><div class="fg"><div class="fi"><label>REF (opcional)</label><input type="text" id="lm-ref" placeholder="Ex: 3184"></div><div class="fi"><label>Nome do Modelo *</label><input type="text" id="lm-nome" placeholder="Ex: CALÇA MICA" oninput="this.value=this.value.toUpperCase()"></div><div class="fi"><label>Coleção *</label><input type="text" id="lm-col" placeholder="Ex: JUNHO 2026" oninput="this.value=this.value.toUpperCase()"></div><div class="fi"><label>QTD Total *</label><input type="number" id="lm-qtd" min="1" placeholder="Ex: 109"></div></div><div id="lm-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-man')">Cancelar</button><button class="btn by" onclick="salvarManualLanc()">Adicionar</button></div></div></div>
+<div class="mo" id="mo-lanc-del"><div class="md" style="max-width:420px"><div class="md-t" style="color:var(--rd)">Remover Lançamento</div><div style="font-size:12px;color:var(--t2);margin-bottom:12px" id="ld-sub"></div><div id="ld-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-del')">Cancelar</button><button class="btn br" onclick="confirmarDelLanc()">Remover</button></div></div></div>
+<div class="mo" id="mo-lanc-rename"><div class="md" style="max-width:420px"><div class="md-t">Renomear Modelo</div><div style="font-size:11px;color:var(--t2);margin-bottom:4px">Nome original (mantido nos vínculos internos):</div><div style="font-size:12px;color:var(--t3);margin-bottom:14px;font-style:italic" id="mr-orig"></div><div class="fg"><div class="fi" style="grid-column:1/-1"><label>Novo nome de exibição *</label><input type="text" id="mr-novo" placeholder="Ex: REF 3551 - MACACAO JULY" oninput="this.value=this.value.toUpperCase()"></div></div><div id="mr-msg"></div><div class="md-f"><button class="btn br bsm" id="mr-limpar" onclick="limparRenomearLanc()">✕ Remover apelido</button><button class="btn bg" onclick="fecharModal('mo-lanc-rename')">Cancelar</button><button class="btn by" onclick="salvarRenomearLanc()">Salvar</button></div></div></div>
+<div class="mo" id="mo-lanc-lote"><div class="md" style="max-width:560px"><div class="md-t" id="mll-title">Lançamento em Lote</div><div style="font-size:11px;color:var(--t2);margin-bottom:14px" id="mll-sub"></div><div class="fi" style="margin-bottom:14px"><label>Data do Lançamento * <span style="color:var(--t3);font-weight:400">(aplicada a todos)</span></label><input type="date" id="ll-data"></div><div style="font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:8px">Quantidade por modelo</div><div id="ll-lista" style="max-height:340px;overflow-y:auto;border:1px solid var(--bd);border-radius:6px;padding:0 12px"></div><div id="ll-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-lote')">Cancelar</button><button class="btn by" id="ll-btn" onclick="salvarLoteLanc()">Registrar</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SB='https://lrtphrdqyeoblbwwnujv.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxydHBocmRxeWVvYmxid3dudWp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NDc3MDUsImV4cCI6MjA5MTEyMzcwNX0.0UbgGWrllHXWrK3AW8o4lG-OsHX8vWxI-N9PmGdjjnk';
+const H={'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+KEY,'Prefer':'return=representation'};
+
+async function db(path,method='GET',body=null){
+  const o={method,headers:H};
+  if(body)o.body=JSON.stringify(body);
+  const r=await fetch(SB+'/rest/v1/'+path,o);
+  if(!r.ok){const e=await r.json();throw new Error(e.message||r.statusText);}
+  if(r.status===204)return[];
+  return r.json();
+}
+
+const fD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('pt-BR'):'—';
+const fR=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const hoje=()=>new Date().toISOString().split('T')[0];
+const diffD=(a,b)=>a&&b?Math.ceil((new Date(b)-new Date(a))/(864e5)):null;
+
+function toast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+type;
+  setTimeout(()=>t.className='toast',3000);
+}
+const abrirModal=id=>document.getElementById(id).classList.add('open');
+const fecharModal=id=>document.getElementById(id).classList.remove('open');
+
+function P(page){
+  document.querySelectorAll('[id^="pg-"]').forEach(e=>e.style.display='none');
+  document.getElementById('pg-'+page).style.display='block';
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes("'"+page+"'")));
+  const map={dash:loadDash,cortes:loadCortes,faccoes:loadFaccoes,acabamentos:loadAcabamentos,pagamentos:loadPagamentos,relatorios:loadRel,lancamentos:loadLancamentos,kanban:loadKanban};
+  map[page]?.();
+}
+
+// ===== STATUS HELPERS =====
+function chipCorte(s){
+  const m={'Aguardando Retorno':'cy','Concluído / Ag. Pagamento':'co','Concluído / Pago':'cg','Em Produção':'cb','Concluído':'cg','Ag. Fechamento Mensal':'cp'};
+  return`<span class="chip ${m[s]||'cgr'}">${s}</span>`;
+}
+function chipFac(s){
+  const m={
+    'Aguardando Facção':'cy',
+    'Em Produção':'cb',
+    'Ret. Conserto / Ag. Pagamento':'co',
+    'Ret. Conserto / Pag. Parcial':'cp',
+    'Concluído / Ag. Pagamento':'co',
+    'Concluído / Pag. Parcial':'cp',
+    'Concluído / Pago':'cg'
+  };
+  return`<span class="chip ${m[s]||'cgr'}">${s}</span>`;
+}
+function chipPrazo(dataEnvio,prazo,status){
+  if(!dataEnvio||!prazo||status==='Concluído')return'<span class="chip cg">OK</span>';
+  if(status==='Aguardando Facção')return'<span class="chip cgr">—</span>';
+  const prev=new Date(dataEnvio);prev.setDate(prev.getDate()+parseInt(prazo));
+  const diff=Math.ceil((prev-new Date())/(864e5));
+  if(diff<0)return`<span class="chip cr">Atrasado ${Math.abs(diff)}d</span>`;
+  if(diff===0)return'<span class="chip cy">Vence hoje</span>';
+  return`<span class="chip cg">No Prazo ${diff}d</span>`;
+}
+function dataPrevRetorno(dataEnvio,prazo){
+  if(!dataEnvio||!prazo)return'—';
+  const d=new Date(dataEnvio);d.setDate(d.getDate()+parseInt(prazo));
+  return d.toLocaleDateString('pt-BR');
+}
+
+// ===== DASHBOARD =====
+async function loadDash(tent=0){
+  const now=new Date();
+  const mes=String(now.getMonth()+1).padStart(2,'0'),ano=now.getFullYear();
+  document.getElementById('d-mes').textContent=now.toLocaleString('pt-BR',{month:'long'})+' '+ano;
+  try{
+    const[cortes,lotes,grupos]=await Promise.all([
+      db('cortes?select=*'),
+      db('lotes_faccao?select=*'),
+      db('grupos_peca?select=*')
+    ]);
+    const mc=cortes.filter(c=>c.data_corte?.startsWith(ano+'-'+mes));
+    document.getElementById('d1').textContent=mc.reduce((s,c)=>s+(c.qtd_cortada||c.qtd_pretendida||0),0);
+    document.getElementById('d2').textContent=lotes.filter(l=>l.status==='Aguardando Facção').length;
+    document.getElementById('d3').textContent=lotes.filter(l=>{
+      if(l.status.startsWith('Concluído')||l.status==='Aguardando Facção')return false;
+      if(!l.data_envio||!l.prazo_dias)return false;
+      const p=new Date(l.data_envio);p.setDate(p.getDate()+l.prazo_dias);
+      return p<new Date();
+    }).length;
+    const pgCorte=cortes.filter(c=>c.pgto_pendente).reduce((s,c)=>s+(c.custo_corte||0),0);
+    document.getElementById('d4').textContent=fR(pgCorte);
+    const pgFac=grupos.filter(g=>g.aprovado&&g.status==='OK').reduce((s,g)=>s+g.valor_liquido,0);
+    document.getElementById('d5').textContent=fR(pgFac);
+    document.getElementById('d6').textContent=lotes.filter(l=>['Em Produção','Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'].includes(l.status)).length;
+    const ag=lotes.filter(l=>l.status==='Aguardando Facção').slice(0,5);
+    document.getElementById('d-ag').innerHTML=ag.length?ag.map(l=>`
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px">
+        <span style="color:var(--yw)">${l.modelo||'—'}</span>
+        <span style="color:var(--t2)">${l.qtd_cortada||0} pçs</span>
+      </div>`).join(''):'<div class="nd">Nenhum</div>';
+    const statusConcluidos=['Concluído','Aguardando Facção','Concluído / Pago','Concluído / Ag. Pagamento','Concluído / Pag. Parcial'];
+
+    // Cortes no cortador
+    const now=new Date();
+    const cortesNoCortador=cortes.filter(c=>c.status==='Aguardando Retorno')
+      .sort((a,b)=>new Date(a.data_corte)-new Date(b.data_corte));
+    document.getElementById('d-no-corte').innerHTML=cortesNoCortador.length?cortesNoCortador.map(c=>`
+      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px">
+        <div><span style="color:var(--yw)">#${c.numero_corte}</span> · ${c.modelo||'—'}</div>
+        <span style="color:var(--t2)">${c.cortador||'—'} · ${c.qtd_pretendida} pçs</span>
+      </div>`).join(''):'<div class="nd">Nenhum</div>';
+
+    // Cortes na facção — maior atraso primeiro
+    const statusNaFac=['Em Produção','Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'];
+    const lotesNaFac=lotes.filter(l=>statusNaFac.includes(l.status))
+      .sort((a,b)=>{
+        const da=new Date(a.data_envio);da.setDate(da.getDate()+(a.prazo_dias||0));
+        const db2=new Date(b.data_envio);db2.setDate(db2.getDate()+(b.prazo_dias||0));
+        return da-db2;
+      });
+    document.getElementById('d-na-fac').innerHTML=lotesNaFac.length?lotesNaFac.map(l=>{
+      const p=new Date(l.data_envio);p.setDate(p.getDate()+(l.prazo_dias||0));
+      const diff=Math.ceil((p-now)/(864e5));
+      const cc=diff<0?'cr':diff<=2?'cy':'cg';
+      const ct=diff<0?Math.abs(diff)+'d atraso':diff===0?'hoje':diff+'d';
+      return`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px;align-items:center">
+        <div><span style="color:var(--bl)">${l.faccao||'—'}</span> · ${l.modelo||'—'}</div>
+        <span class="chip ${cc}">${ct}</span>
+      </div>`;
+    }).join(''):'<div class="nd">Nenhum</div>';
+    // Lotes em atraso — maior atraso primeiro
+    const statusNaFacAtraso=['Em Produção','Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'];
+    const lotesAtrasados=lotes.filter(l=>{
+      if(!statusNaFacAtraso.includes(l.status))return false;
+      if(!l.data_envio||!l.prazo_dias)return false;
+      const p=new Date(l.data_envio);p.setDate(p.getDate()+l.prazo_dias);
+      return p<now;
+    }).sort((a,b)=>{
+      const da=new Date(a.data_envio);da.setDate(da.getDate()+a.prazo_dias);
+      const db2=new Date(b.data_envio);db2.setDate(db2.getDate()+b.prazo_dias);
+      return da-db2;
+    });
+    document.getElementById('d-pend').innerHTML=lotesAtrasados.length?lotesAtrasados.map(l=>{
+      const p=new Date(l.data_envio);p.setDate(p.getDate()+l.prazo_dias);
+      const diff=Math.ceil((p-now)/(864e5));
+      return`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px;align-items:center">
+        <span><b>${l.faccao||'—'}</b> · ${l.modelo||'—'}</span>
+        <span class="chip cr">${Math.abs(diff)}d atraso</span>
+      </div>`;
+    }).join(''):'<div class="nd">Nenhum atraso</div>';
+  }catch(e){
+    if((e.message||'').includes('future')&&tent<3){await new Promise(r=>setTimeout(r,1500));return loadDash(tent+1);}
+    toast('Erro dashboard: '+e.message,'err');
+  }
+}
+
+// ===== CORTES =====
+let cortesData=[];
+async function loadCortes(){
+  try{
+    cortesData=await db('cortes?select=*&order=data_corte.desc');
+    const sel=document.getElementById('fc-mes'),v=sel.value;
+    const meses=[...new Set(cortesData.map(c=>c.data_corte?.substring(0,7)).filter(Boolean))].sort().reverse();
+    sel.innerHTML='<option value="">Todos os meses</option>'+meses.map(m=>`<option value="${m}">${m}</option>`).join('');
+    sel.value=v;
+    renderCortes();
+  }catch(e){toast('Erro cortes: '+e.message,'err');}
+}
+
+function renderCortes(){
+  let d=[...cortesData];
+  const mes=document.getElementById('fc-mes').value;
+  const col=document.getElementById('fc-col').value.toLowerCase();
+  const mod=document.getElementById('fc-mod').value.toLowerCase();
+  const st=document.getElementById('fc-st').value;
+  if(mes)d=d.filter(c=>c.data_corte?.startsWith(mes));
+  if(col)d=d.filter(c=>c.colecao?.toLowerCase().includes(col));
+  if(mod)d=d.filter(c=>c.modelo?.toLowerCase().includes(mod)||c.referencia_num?.includes(mod)||c.nome_modelo?.toLowerCase().includes(mod));
+  if(st)d=d.filter(c=>c.status===st);
+  document.getElementById('cortes-tot').textContent=d.length+' corte(s) · '+d.reduce((s,c)=>s+(c.qtd_cortada||c.qtd_pretendida||0),0)+' peças';
+  if(!d.length){document.getElementById('tb-cortes').innerHTML='<tr><td colspan="11" class="nd">Nenhum corte</td></tr>';return;}
+  document.getElementById('tb-cortes').innerHTML=d.map(c=>`<tr>
+    <td style="color:var(--yw);font-weight:600">${c.numero_corte}</td>
+    <td>${fD(c.data_corte)}</td>
+    <td>${c.colecao||'—'}</td>
+    <td>${c.modelo||'—'}</td>
+    <td><span class="chip cgr">${c.tipo_peca||'—'}</span></td>
+    <td>${c.qtd_pretendida||0}</td>
+    <td>${c.qtd_cortada??'—'}</td>
+    <td>${c.custo_corte?fR(c.custo_corte):'—'}</td>
+    <td>${c.cortador||'—'}</td>
+    <td>${chipCorte(c.status)}</td>
+    <td style="white-space:nowrap;display:flex;gap:4px;flex-wrap:wrap">
+      ${c.status==='Aguardando Retorno'?`<button class="btn bgr bsm" onclick="abrirRetCorte('${c.id}')">↩ Retorno</button>`:''}
+      <button class="btn bbl bsm" onclick="abrirCorteEdit('${c.id}')" aria-label="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
+      <button class="btn bg bsm" onclick="verDetalhe('${c.id}')" aria-label="Ver detalhe"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
+      <button class="btn br bsm" onclick="delCorte('${c.id}')" aria-label="Excluir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </td>
+  </tr>`).join('');
+}
+
+// ===== COLEÇÃO SMART DROPDOWN =====
+let colecoesExistentes=[];
+
+async function carregarColecoes(){
+  try{
+    const data=await db('cortes?select=colecao&order=colecao.asc');
+    colecoesExistentes=[...new Set(data.map(c=>c.colecao).filter(Boolean))].sort();
+    const sel=document.getElementById('cc-col-sel');
+    if(!sel)return;
+    const val=sel.value;
+    sel.innerHTML='<option value="">Selecione ou crie nova...</option>'+
+      colecoesExistentes.map(c=>`<option value="${c}">${c}</option>`).join('')+
+      '<option value="__nova__">+ Nova coleção...</option>';
+    if(val)sel.value=val;
+  }catch(e){}
+}
+
+function handleColecaoSelect(){
+  const sel=document.getElementById('cc-col-sel');
+  const inp=document.getElementById('cc-col');
+  const aviso=document.getElementById('cc-col-aviso');
+  if(sel.value==='__nova__'){
+    inp.style.display='block';
+    inp.value='';
+    inp.focus();
+    aviso.style.display='none';
+  } else {
+    inp.style.display='none';
+    inp.value=sel.value;
+    aviso.style.display='none';
+  }
+}
+
+function verificarColecaoSimilar(val){
+  const aviso=document.getElementById('cc-col-aviso');
+  if(!val||val.length<3){aviso.style.display='none';return;}
+  // Normaliza para comparação: remove espaços extras, substitui 2 dígitos de ano por 4
+  const normalizar=s=>s.trim().toUpperCase().replace(/\b(\d{2})\b/g,(m,p)=>p.length===2?'20'+p:p);
+  const valNorm=normalizar(val);
+  const similar=colecoesExistentes.find(c=>normalizar(c)===valNorm&&c.toUpperCase()!==val.toUpperCase());
+  if(similar){
+    aviso.style.display='block';
+    aviso.innerHTML=`Já existe a coleção <b>"${similar}"</b>. É a mesma? Selecione no dropdown acima para evitar duplicatas.`;
+  } else {
+    aviso.style.display='none';
+  }
+}
+
+function getColecaoValue(){
+  const sel=document.getElementById('cc-col-sel');
+  const inp=document.getElementById('cc-col');
+  if(sel.value==='__nova__'||sel.value==='')return inp.value.toUpperCase();
+  return sel.value;
+}
+
+async function abrirCorte(){
+  document.getElementById('cc-id').value='';
+  ['cc-num','cc-refnum','cc-col','cc-mod','cc-qtdp','cc-cort'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cc-tipo').value='';
+  document.getElementById('cc-data').value=hoje();
+  document.getElementById('cc-externo').checked=false;
+  document.getElementById('cc-col').style.display='none';
+  document.getElementById('cc-col-aviso').style.display='none';
+  document.getElementById('mo-corte-titulo').textContent='Novo Corte';
+  await carregarColecoes();
+  document.getElementById('cc-col-sel').value='';
+  try{
+    const todos=await db('cortes?select=numero_corte&order=numero_corte.desc&limit=1');
+    const ultimo=todos[0]?.numero_corte;
+    const proximo=ultimo?parseInt(ultimo)+1:1;
+    document.getElementById('cc-num').value=String(proximo).padStart(3,'0');
+  }catch(e){document.getElementById('cc-num').value='';}
+  abrirModal('mo-corte');
+}
+
+function abrirCorteEdit(id){
+  const c=cortesData.find(x=>x.id===id);if(!c)return;
+  document.getElementById('cc-id').value=id;
+  document.getElementById('cc-data').value=c.data_corte||'';
+  document.getElementById('cc-num').value=c.numero_corte||'';
+  document.getElementById('cc-col').value=c.colecao||'';
+  document.getElementById('cc-refnum').value=c.referencia_num||'';
+  document.getElementById('cc-mod').value=c.nome_modelo||c.modelo||'';
+  document.getElementById('cc-tipo').value=c.tipo_peca||'';
+  document.getElementById('cc-qtdp').value=c.qtd_pretendida||'';
+  document.getElementById('cc-cort').value=c.cortador||'';
+  document.getElementById('cc-externo').checked=c.externo||false;
+  document.getElementById('mo-corte-titulo').textContent='Editar Corte';
+  // No edit, mostra campo texto com valor atual
+  carregarColecoes().then(()=>{
+    const sel=document.getElementById('cc-col-sel');
+    if(colecoesExistentes.includes(c.colecao)){
+      sel.value=c.colecao;
+      document.getElementById('cc-col').style.display='none';
+    } else {
+      sel.value='__nova__';
+      document.getElementById('cc-col').value=c.colecao||'';
+      document.getElementById('cc-col').style.display='block';
+    }
+  });
+  abrirModal('mo-corte');
+}
+
+async function salvarCorte(){
+  const id=document.getElementById('cc-id').value;
+  const externo=document.getElementById('cc-externo').checked;
+  const data={
+    data_corte:document.getElementById('cc-data').value,
+    numero_corte:document.getElementById('cc-num').value,
+    colecao:getColecaoValue(),
+    modelo:document.getElementById('cc-refnum').value+' - '+document.getElementById('cc-mod').value.toUpperCase(),
+    referencia_num:document.getElementById('cc-refnum').value,
+    nome_modelo:document.getElementById('cc-mod').value.toUpperCase(),
+    tipo_peca:document.getElementById('cc-tipo').value,
+    qtd_pretendida:parseInt(document.getElementById('cc-qtdp').value)||0,
+    cortador:document.getElementById('cc-cort').value.toUpperCase()||null,
+    externo:externo
+  };
+  if(!data.data_corte||!data.numero_corte||!data.colecao||!data.referencia_num||!data.nome_modelo||!data.tipo_peca||!data.qtd_pretendida){toast('Preencha os campos obrigatórios','err');return;}
+  if(!id)data.status='Aguardando Retorno';
+  try{
+    if(id)await db('cortes?id=eq.'+id,'PATCH',data);
+    else await db('cortes','POST',data);
+    toast(id?'Corte atualizado!':'Corte salvo!');
+    fecharModal('mo-corte');loadCortes();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+function abrirRetCorte(id){
+  const c=cortesData.find(x=>x.id===id);if(!c)return;
+  document.getElementById('rc-id').value=id;
+  document.getElementById('mo-retcorte-titulo').textContent='Retorno — #'+c.numero_corte+' · '+c.modelo;
+  document.getElementById('rc-qtd').value=c.qtd_pretendida||'';
+  document.getElementById('rc-data').value=hoje();
+  document.getElementById('rc-custo').value='';
+  document.getElementById('rc-obs').value='';
+  abrirModal('mo-retcorte');
+}
+
+async function finalizarCorte(){
+  const id=document.getElementById('rc-id').value;
+  const qtd=parseInt(document.getElementById('rc-qtd').value)||0;
+  const dataRet=document.getElementById('rc-data').value;
+  const custo=parseFloat(document.getElementById('rc-custo').value)||0;
+  const obs=document.getElementById('rc-obs').value;
+  const c=cortesData.find(x=>x.id===id);
+  const externo=c?.externo||false;
+  if(!qtd||!dataRet){toast('Preencha quantidade e data','err');return;}
+  if(externo&&!custo){toast('Corte externo requer custo','err');return;}
+  try{
+    const novoStatus=externo?'Concluído / Ag. Pagamento':'Ag. Fechamento Mensal';
+    await db('cortes?id=eq.'+id,'PATCH',{
+      qtd_cortada:qtd,
+      custo_corte:custo||null,
+      obs_corte:obs,
+      data_retorno_corte:dataRet,
+      status:novoStatus,
+      pgto_pendente:externo
+    });
+    await db('lotes_faccao','POST',{
+      corte_id:id,
+      numero_corte:c.numero_corte,
+      colecao:c.colecao,
+      modelo:c.modelo,
+      tipo_peca:c.tipo_peca,
+      qtd_cortada:qtd,
+      status:'Aguardando Facção'
+    });
+    const msg=externo
+      ?'Corte finalizado! Cortador em pagamentos, peças em Facções.'
+      :'Corte interno finalizado! Custo será fechado no fechamento mensal.';
+    toast(msg);
+    fecharModal('mo-retcorte');loadCortes();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+async function delCorte(id){
+  try{
+    // Verifica se o corte tem pagamento ativo
+    const itensCorte=await db('itens_pagamento?corte_id=eq.'+id+'&cancelado=eq.false&select=id');
+    if(itensCorte.length>0){
+      toast('Cancele o pagamento deste corte antes de excluí-lo','err');
+      return;
+    }
+    // Verifica se tem lotes com pagamento ativo
+    const lotes=await db('lotes_faccao?corte_id=eq.'+id+'&select=id');
+    for(const l of lotes){
+      const grupos=await db('grupos_peca?lote_id=eq.'+l.id+'&status=eq.Pago&select=id');
+      if(grupos.length>0){
+        const itensAtivos=await db('itens_pagamento?grupo_id=in.('+grupos.map(g=>g.id).join(',')+')'+'&cancelado=eq.false&select=id');
+        if(itensAtivos.length>0){
+          toast('Cancele o pagamento da facção vinculada antes de excluir o corte','err');
+          return;
+        }
+      }
+    }
+    if(!confirm('Excluir este corte e todos os lotes vinculados?'))return;
+    for(const l of lotes){
+      await db('grupos_peca?lote_id=eq.'+l.id,'DELETE');
+      await db('lotes_faccao?id=eq.'+l.id,'DELETE');
+    }
+    await db('cortes?id=eq.'+id,'DELETE');
+    toast('Corte excluído');loadCortes();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+// ===== FACCOES =====
+let facData=[];
+let facGrupos={};
+async function loadFaccoes(){
+  try{
+    const[lotes,grupos]=await Promise.all([
+      db('lotes_faccao?select=*&order=created_at.desc'),
+      db('grupos_peca?select=lote_id,quantidade,status')
+    ]);
+    facData=lotes;
+    // Calcula retorno e conserto por lote
+    facGrupos={};
+    grupos.forEach(g=>{
+      if(!facGrupos[g.lote_id])facGrupos[g.lote_id]={retorno:0,conserto:0};
+      if(g.status==='OK'||g.status==='Pago')facGrupos[g.lote_id].retorno+=g.quantidade;
+      else facGrupos[g.lote_id].conserto+=g.quantidade;
+    });
+    renderFaccoes();
+  }catch(e){toast('Erro facções: '+e.message,'err');}
+}
+
+function renderFaccoes(){
+  let d=[...facData];
+  const st=document.getElementById('ff-st').value;
+  const fac=document.getElementById('ff-fac').value.toLowerCase();
+  const modFac=document.getElementById('ff-mod').value.toLowerCase();
+  const statusConcluidos=['Concluído / Pago'];
+  if(st==='ativos')d=d.filter(f=>!statusConcluidos.includes(f.status));
+  else if(st)d=d.filter(f=>f.status===st);
+  if(fac)d=d.filter(f=>f.faccao?.toLowerCase().includes(fac));
+  if(modFac)d=d.filter(f=>f.modelo?.toLowerCase().includes(modFac));
+  if(!d.length){document.getElementById('tb-faccoes').innerHTML='<tr><td colspan="14" class="nd">Nenhum lote</td></tr>';return;}
+  document.getElementById('tb-faccoes').innerHTML=d.map(f=>{
+    const btns=[];
+    if(f.status==='Aguardando Facção')btns.push(`<button class="btn bbl bsm" onclick="abrirEnvio('${f.id}')">→ Enviar</button>`);
+    if(['Em Produção','Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'].includes(f.status))btns.push(`<button class="btn bgr bsm" onclick="abrirRetFac('${f.id}')">↩ Retorno</button>`);
+    btns.push(`<button class="btn bg bsm" onclick="verDetalhe('${f.corte_id}')" aria-label="Ver detalhe"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>`);
+    btns.push(`<button class="btn br bsm" onclick="delLote('${f.id}')" aria-label="Excluir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`);
+    const g=facGrupos[f.id]||{retorno:0};
+    const retorno=g.retorno;
+    const pendentes=Math.max(0,(f.qtd_enviada||0)-retorno);
+    const emConserto=f.status?.includes('Ret. Conserto')?pendentes:0;
+    const emProducao=f.status==='Em Produção'&&pendentes>0?pendentes:0;
+    return`<tr>
+      <td style="color:var(--yw);font-weight:600">${f.modelo||'—'}</td>
+      <td>${f.colecao||'—'}</td>
+      <td><span class="chip cgr">${f.tipo_peca||'—'}</span></td>
+      <td>${f.qtd_cortada||'—'}</td>
+      <td>${f.qtd_enviada||'—'}</td>
+      <td>${retorno>0?`<span style="color:var(--gn);font-weight:600">${retorno}</span>`:'—'}</td>
+      <td>${emConserto>0?`<span style="color:var(--rd);font-weight:600">${emConserto}</span>`:emProducao>0?`<span style="color:var(--or);font-weight:600">${emProducao}</span>`:'—'}</td>
+      <td><b>${f.faccao||'—'}</b></td>
+      <td>${f.valor_peca?fR(f.valor_peca):'—'}</td>
+      <td>${fD(f.data_envio)}</td>
+      <td>${dataPrevRetorno(f.data_envio,f.prazo_dias)}</td>
+      <td>${chipPrazo(f.data_envio,f.prazo_dias,f.status)}</td>
+      <td>${chipFac(f.status)}</td>
+      <td class="sticky-col" style="white-space:nowrap">
+        <div style="display:flex;gap:4px;flex-wrap:nowrap">
+          ${btns.join('')}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function abrirEnvio(loteId){
+  const l=facData.find(f=>f.id===loteId);if(!l)return;
+  document.getElementById('ef-id').value=loteId;
+  document.getElementById('mo-envfac-titulo').textContent='Enviar — '+l.modelo;
+  document.getElementById('ef-info').textContent=l.qtd_cortada+' peças disponíveis para envio';
+  document.getElementById('ef-data').value=hoje();
+  document.getElementById('ef-fac').value='';
+  document.getElementById('ef-qtd').value=l.qtd_cortada||'';
+  document.getElementById('ef-vlr').value='';
+  document.getElementById('ef-prazo').value='7';
+  document.getElementById('ef-fretes-lista').innerHTML='';
+  efFretes=[];
+  abrirModal('mo-envfac');
+}
+
+// ===== FRETES MULTIPLOS =====
+let efFretes=[];
+let rfFretes=[];
+
+function addFreteEnvio(){
+  const i=efFretes.length;
+  efFretes.push({});
+  const div=document.createElement('div');
+  div.style.cssText='display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px';
+  div.id='ef-frete-'+i;
+  div.innerHTML=`
+    <select style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:Inter,sans-serif;font-size:12px;padding:7px 8px">
+      <option value="Ida">Ida</option><option value="Volta">Volta</option><option value="Outro">Outro</option>
+    </select>
+    <input type="number" placeholder="Valor R$" step="0.01" min="0" style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:Inter,sans-serif;font-size:12px;padding:7px 8px;width:100%">
+    <input type="text" placeholder="Obs..." style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:Inter,sans-serif;font-size:12px;padding:7px 8px;width:100%">
+    <button class="btn br bsm" onclick="document.getElementById('ef-frete-${i}').remove()" aria-label="Excluir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+  document.getElementById('ef-fretes-lista').appendChild(div);
+}
+
+function addFreteRetorno(){
+  const i=rfFretes.length;
+  rfFretes.push({});
+  const div=document.createElement('div');
+  div.style.cssText='display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px';
+  div.id='rf-frete-'+i;
+  div.innerHTML=`
+    <select style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:Inter,sans-serif;font-size:12px;padding:7px 8px">
+      <option value="Volta">Volta</option><option value="Ida">Ida</option><option value="Outro">Outro</option>
+    </select>
+    <input type="number" placeholder="Valor R$" step="0.01" min="0" style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:Inter,sans-serif;font-size:12px;padding:7px 8px;width:100%">
+    <input type="text" placeholder="Obs..." style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:Inter,sans-serif;font-size:12px;padding:7px 8px;width:100%">
+    <button class="btn br bsm" onclick="document.getElementById('rf-frete-${i}').remove()" aria-label="Excluir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+  document.getElementById('rf-fretes-lista').appendChild(div);
+}
+
+function coletarFretes(listaId){
+  const fretes=[];
+  document.getElementById(listaId).querySelectorAll('div[id]').forEach(div=>{
+    const inputs=div.querySelectorAll('select,input');
+    const tipo=inputs[0]?.value;
+    const valor=parseFloat(inputs[1]?.value)||0;
+    const obs=inputs[2]?.value||'';
+    if(valor>0)fretes.push({tipo,valor,obs,data_frete:hoje()});
+  });
+  return fretes;
+}
+
+async function salvarEnvio(){
+  const id=document.getElementById('ef-id').value;
+  const data={
+    data_envio:document.getElementById('ef-data').value,
+    faccao:document.getElementById('ef-fac').value.toUpperCase(),
+    qtd_enviada:parseInt(document.getElementById('ef-qtd').value)||0,
+    valor_peca:parseFloat(document.getElementById('ef-vlr').value)||0,
+    prazo_dias:parseInt(document.getElementById('ef-prazo').value)||7,
+    status:'Em Produção'
+  };
+  if(!data.faccao||!data.qtd_enviada||!data.valor_peca||!data.data_envio){toast('Preencha todos os campos','err');return;}
+  try{
+    await db('lotes_faccao?id=eq.'+id,'PATCH',data);
+    // Salva fretes
+    const fretes=coletarFretes('ef-fretes-lista');
+    for(const f of fretes) await db('fretes_lote','POST',{lote_id:id,...f});
+    toast('Enviado para facção!');fecharModal('mo-envfac');loadFaccoes();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+async function delLote(id){
+  try{
+    const grupos=await db('grupos_peca?lote_id=eq.'+id+'&select=id,status');
+    const gruposPagos=grupos.filter(g=>g.status==='Pago');
+    let itensAtivos=[];
+    if(gruposPagos.length>0){
+      itensAtivos=await db('itens_pagamento?grupo_id=in.('+gruposPagos.map(g=>g.id).join(',')+')'+'&cancelado=eq.false&select=id');
+    }
+    const msgConfirm=itensAtivos.length>0
+      ?'Este lote tem pagamentos ativos que serão cancelados automaticamente. Confirma a exclusão?'
+      :'Excluir este lote definitivamente?';
+    if(!confirm(msgConfirm))return;
+    // Cancela pagamentos ativos automaticamente
+    for(const it of itensAtivos){
+      await db('itens_pagamento?id=eq.'+it.id,'PATCH',{cancelado:true,data_cancelamento:hoje(),justificativa_cancelamento:'Lote de facção excluído pelo usuário'});
+    }
+    await db('grupos_peca?lote_id=eq.'+id,'DELETE');
+    const lote=facData.find(f=>f.id===id);
+    await db('lotes_faccao?id=eq.'+id,'DELETE');
+    toast('Lote excluído'+(itensAtivos.length>0?' e pagamentos cancelados':'')+'.');
+    if(lote?.corte_id){
+      const restantes=await db('lotes_faccao?corte_id=eq.'+lote.corte_id+'&select=id');
+      if(restantes.length===0){
+        const reenviar=confirm('Não há mais lotes para este corte. Deseja reenviar para a fila de Facção?');
+        if(reenviar){
+          await db('lotes_faccao','POST',{
+            corte_id:lote.corte_id,
+            numero_corte:lote.numero_corte,
+            colecao:lote.colecao,
+            modelo:lote.modelo,
+            tipo_peca:lote.tipo_peca,
+            qtd_cortada:lote.qtd_cortada,
+            status:'Aguardando Facção'
+          });
+          toast('Corte de volta na fila de Facção!');
+        }
+      }
+    }
+    loadFaccoes();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+// RETORNO FACCAO
+async function abrirRetFac(loteId){
+  const l=facData.find(f=>f.id===loteId);if(!l)return;
+  // Calcula quantas peças já foram retornadas
+  let jaRetornadas=0;
+  try{
+    const grupos=await db('grupos_peca?lote_id=eq.'+loteId+'&select=quantidade,status');
+    jaRetornadas=grupos.filter(g=>g.status==='OK'||g.status==='Pago').reduce((s,g)=>s+g.quantidade,0);
+  }catch(e){}
+  const pendentes=Math.max(0,(l.qtd_enviada||0)-jaRetornadas);
+  if(pendentes===0){toast('Todas as peças já foram retornadas','err');return;}
+  document.getElementById('rf-lote-id').value=loteId;
+  document.getElementById('rf-vlr-peca').value=l.valor_peca||0;
+  document.getElementById('rf-qtd-enviada').value=pendentes;
+  document.getElementById('mo-retfac-titulo').textContent='Retorno — '+l.faccao+' · '+l.modelo;
+  document.getElementById('rf-info').innerHTML=`Enviadas: <b>${l.qtd_enviada}</b> · Já retornadas: <b style="color:var(--gn)">${jaRetornadas}</b> · <b style="color:var(--yw)">Pendentes: ${pendentes}</b> · Valor: ${fR(l.valor_peca)}/pç`;
+  document.getElementById('rf-data').value=hoje();
+  document.getElementById('rf-qtd-ok').value='';
+  document.getElementById('rf-qtd-ok').max=pendentes;
+  document.getElementById('rf-qtd-perd').value='0';
+  document.getElementById('rf-qtd-cons').value='0';
+  document.getElementById('rf-desc').value='0';
+  document.getElementById('rf-acres').value='0';
+  document.getElementById('rf-fretes-lista').innerHTML='';
+  rfFretes=[];
+  document.getElementById('rf-motivo-wrap').style.display='none';
+  document.getElementById('rf-motivo-prod').checked=true;
+  const perdWrap=document.getElementById('rf-obs-perda-wrap');
+  if(perdWrap)perdWrap.style.display='none';
+  document.getElementById('rf-obs').value='';
+  document.getElementById('rf-obs').style.borderColor='';
+  document.getElementById('rf-obs-label').textContent='Observação';
+  document.getElementById('rf-calc').innerHTML='';
+  document.getElementById('rf-redir-btn').style.display='none';
+  abrirModal('mo-retfac');
+}
+
+function toggleObsRetorno(){
+  const desc=parseFloat(document.getElementById('rf-desc').value)||0;
+  const acres=parseFloat(document.getElementById('rf-acres').value)||0;
+  const label=document.getElementById('rf-obs-label');
+  const input=document.getElementById('rf-obs');
+  if(desc>0||acres>0){
+    label.textContent='Observação *';
+    input.placeholder='Obrigatório quando há desconto ou acréscimo...';
+    input.style.borderColor='var(--or)';
+  } else {
+    label.textContent='Observação';
+    input.placeholder='Ex: frete R$20, acréscimo por urgência...';
+    input.style.borderColor='';
+  }
+}
+
+function calcRetorno(){
+  const pendentes=parseInt(document.getElementById('rf-qtd-enviada').value)||0;
+  const okInput=document.getElementById('rf-qtd-ok');
+  const perdInput=document.getElementById('rf-qtd-perd');
+  let ok=parseInt(okInput.value)||0;
+  let perd=parseInt(perdInput.value)||0;
+  if(ok>pendentes){ok=pendentes;okInput.value=pendentes;}
+  if(ok+perd>pendentes){perd=pendentes-ok;perdInput.value=perd;}
+  const vlr=parseFloat(document.getElementById('rf-vlr-peca').value)||0;
+  const desc=parseFloat(document.getElementById('rf-desc').value)||0;
+  const acres=parseFloat(document.getElementById('rf-acres').value)||0;
+  const cons=Math.max(0,pendentes-ok-perd);
+  document.getElementById('rf-qtd-cons').value=cons;
+  const bruto=ok*vlr;
+  const liquido=Math.max(0,bruto-desc+acres);
+  // Mostra/esconde campo de motivo da perda
+  const perdWrap=document.getElementById('rf-obs-perda-wrap');
+  if(perdWrap)perdWrap.style.display=perd>0?'':'none';
+  document.getElementById('rf-calc').innerHTML=`
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t2)">Peças OK neste retorno</span><span style="color:var(--gn);font-weight:600">${ok}</span></div>
+    ${perd>0?`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--rd)">Peças perdidas</span><span style="color:var(--rd);font-weight:600">${perd}</span></div>`:''}
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t2)">Peças pendentes</span><span style="color:var(--or);font-weight:600">${cons}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t2)">Valor Bruto (${ok} × ${fR(vlr)})</span><span>${fR(bruto)}</span></div>
+    ${desc>0?`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--rd)">Desconto</span><span>- ${fR(desc)}</span></div>`:''}
+    ${acres>0?`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--gn)">Acréscimo</span><span>+ ${fR(acres)}</span></div>`:''}
+    <div style="border-top:1px solid var(--bd);padding-top:8px;display:flex;justify-content:space-between;font-weight:600"><span>Valor Líquido</span><span style="color:var(--gn)">${fR(liquido)}</span></div>`;
+  document.getElementById('rf-redir-btn').style.display=cons>0?'block':'none';
+  document.getElementById('rf-motivo-wrap').style.display=cons>0?'block':'none';
+  if(cons===0)document.getElementById('rf-motivo-prod').checked=true;
+}
+
+async function salvarRetornoFac(){
+  const loteId=document.getElementById('rf-lote-id').value;
+  const vlrPeca=parseFloat(document.getElementById('rf-vlr-peca').value)||0;
+  const pendentes=parseInt(document.getElementById('rf-qtd-enviada').value)||0;
+  const ok=parseInt(document.getElementById('rf-qtd-ok').value)||0;
+  const qtdPerdida=parseInt(document.getElementById('rf-qtd-perd').value)||0;
+  const obsPerdida=document.getElementById('rf-obs-perda')?.value||'';
+  const dataRet=document.getElementById('rf-data').value;
+  const desc=parseFloat(document.getElementById('rf-desc').value)||0;
+  const acres=parseFloat(document.getElementById('rf-acres').value)||0;
+  const obs=document.getElementById('rf-obs').value;
+  const motivo=document.querySelector('input[name="rf-motivo"]:checked')?.value||'producao';
+  if(ok===0&&qtdPerdida===0&&motivo!=='conserto'){toast('Informe a quantidade OK','err');return;}
+  if(!dataRet){toast('Informe a data de retorno','err');return;}
+  if(ok+qtdPerdida>pendentes){toast('Qtd OK + Perdidas não pode ser maior que as peças pendentes ('+pendentes+')','err');return;}
+  if(qtdPerdida>0&&!obsPerdida.trim()){toast('Informe o motivo da perda','err');return;}
+  if((desc>0||acres>0)&&!obs.trim()){toast('Observação obrigatória quando há desconto ou acréscimo','err');return;}
+  const cons=pendentes-ok-qtdPerdida;
+  const bruto=ok*vlrPeca;
+  const liquido=Math.max(0,bruto-desc+acres);
+  try{
+    if(ok>0){
+      await db('grupos_peca','POST',{
+        lote_id:loteId,
+        quantidade:ok,
+        status:'OK',
+        desconto:desc,
+        acrescimo:acres,
+        obs:obs,
+        valor_bruto:bruto,
+        valor_liquido:liquido,
+        aprovado:true,
+        data_retorno:dataRet,
+        qtd_perdida:0,
+        obs_perda:null
+      });
+    }
+    // Registra peças perdidas como grupo separado se houver
+    if(qtdPerdida>0){
+      await db('grupos_peca','POST',{
+        lote_id:loteId,
+        quantidade:0,
+        qtd_perdida:qtdPerdida,
+        status:'Perda',
+        desconto:0,
+        acrescimo:0,
+        obs_perda:obsPerdida.toUpperCase(),
+        valor_bruto:0,
+        valor_liquido:0,
+        aprovado:false,
+        data_retorno:dataRet
+      });
+    }
+    // Salva fretes de retorno
+    const fretesRet=coletarFretes('rf-fretes-lista');
+    for(const f of fretesRet) await db('fretes_lote','POST',{lote_id:loteId,...f});
+    // Calcula novo status do lote
+    const todosGrupos=await db('grupos_peca?lote_id=eq.'+loteId+'&select=status,quantidade');
+    const temPago=todosGrupos.some(g=>g.status==='Pago');
+    let novoSt;
+    if(cons>0){
+      if(motivo==='conserto'){
+        novoSt=temPago?'Ret. Conserto / Pag. Parcial':'Ret. Conserto / Ag. Pagamento';
+      } else {
+        novoSt='Em Produção';
+      }
+    } else {
+      // cons=0: todas as peças foram aprovadas ou perdidas
+      if(ok>0){
+        novoSt=temPago?'Concluído / Pag. Parcial':'Concluído / Ag. Pagamento';
+      } else {
+        // ok=0 e cons=0: tudo foi perdido ou já pago
+        novoSt=temPago?'Concluído / Pago':'Concluído / Ag. Pagamento';
+      }
+    }
+    await db('lotes_faccao?id=eq.'+loteId,'PATCH',{status:novoSt});
+    let msg='Retorno registrado!';
+    if(ok>0)msg+=` ${ok} peças aprovadas.`;
+    if(qtdPerdida>0)msg+=` ${qtdPerdida} peça(s) registrada(s) como perda.`;
+    if(cons>0)msg+=motivo==='conserto'?` ${cons} em conserto.`:` ${cons} ainda em produção.`;
+    toast(msg);
+    fecharModal('mo-retfac');loadFaccoes();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+// ===== REDIRECIONAMENTO ENTRE FACÇÕES =====
+function abrirRedirecionamento(){
+  const loteId=document.getElementById('rf-lote-id').value;
+  const pendentes=parseInt(document.getElementById('rf-qtd-enviada').value)||0;
+  const ok=parseInt(document.getElementById('rf-qtd-ok').value)||0;
+  const cons=pendentes-ok;
+  const lote=facData.find(f=>f.id===loteId);
+  document.getElementById('rd-lote-origem-id').value=loteId;
+  document.getElementById('rd-corte-id').value=lote?.corte_id||'';
+  document.getElementById('rd-qtd').value=cons;
+  document.getElementById('rd-info').innerHTML=`<b>${cons} peças</b> serão redirecionadas de <b>${lote?.faccao||'—'}</b> para nova facção · Modelo: ${lote?.modelo||'—'}`;
+  document.getElementById('rd-data').value=hoje();
+  document.getElementById('rd-fac').value='';
+  document.getElementById('rd-vlr').value='';
+  document.getElementById('rd-prazo').value='7';
+  document.getElementById('rd-obs').value='';
+  fecharModal('mo-retfac');
+  abrirModal('mo-redir');
+}
+
+async function salvarRedirecionamento(){
+  const loteOrigemId=document.getElementById('rd-lote-origem-id').value;
+  const corteId=document.getElementById('rd-corte-id').value;
+  const qtd=parseInt(document.getElementById('rd-qtd').value)||0;
+  const fac=document.getElementById('rd-fac').value.trim();
+  const vlr=parseFloat(document.getElementById('rd-vlr').value)||0;
+  const prazo=parseInt(document.getElementById('rd-prazo').value)||7;
+  const dataEnv=document.getElementById('rd-data').value;
+  const obs=document.getElementById('rd-obs').value;
+  if(!fac||!vlr||!dataEnv){toast('Preencha facção, valor e data','err');return;}
+  try{
+    const loteOrig=facData.find(f=>f.id===loteOrigemId);
+    // Cria novo lote vinculado ao mesmo corte
+    await db('lotes_faccao','POST',{
+      corte_id:corteId,
+      numero_corte:loteOrig?.numero_corte,
+      colecao:loteOrig?.colecao,
+      modelo:loteOrig?.modelo,
+      tipo_peca:loteOrig?.tipo_peca,
+      qtd_cortada:qtd,
+      qtd_enviada:qtd,
+      faccao:fac,
+      valor_peca:vlr,
+      prazo_dias:prazo,
+      data_envio:dataEnv,
+      status:'Em Produção',
+      obs_redir:obs,
+      lote_origem_id:loteOrigemId
+    });
+    // Atualiza lote original para Concluído (as peças pendentes foram redirecionadas)
+    await db('lotes_faccao?id=eq.'+loteOrigemId,'PATCH',{status:'Concluído / Ag. Pagamento'});
+    toast(qtd+' peças redirecionadas para '+fac+'!');
+    fecharModal('mo-redir');
+    loadFaccoes();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+// ===== DETALHE REFERENCIA =====
+async function verDetalhe(corteId){
+  if(!corteId){toast('Sem corte vinculado','err');return;}
+  try{
+    const[cortes,lotes]=await Promise.all([
+      db('cortes?id=eq.'+corteId),
+      db('lotes_faccao?corte_id=eq.'+corteId+'&select=*')
+    ]);
+    const c=cortes[0];if(!c)return;
+    let grupos=[],itensPgto=[],fretesLote=[];
+    if(lotes.length){
+      const ids=lotes.map(l=>l.id).join(',');
+      [grupos,fretesLote]=await Promise.all([
+        db('grupos_peca?lote_id=in.('+ids+')&select=*'),
+        db('fretes_lote?lote_id=in.('+ids+')&select=*&order=created_at.asc')
+      ]);
+      if(grupos.length){
+        const gids=grupos.map(g=>g.id).join(',');
+        itensPgto=await db('itens_pagamento?grupo_id=in.('+gids+')&select=*&order=created_at.asc');
+      }
+    }
+    // Itens de pagamento do corte
+    const itensCortePgto=await db('itens_pagamento?corte_id=eq.'+corteId+'&select=*&order=created_at.asc');
+    document.getElementById('mo-det-titulo').textContent=c.modelo+' — '+c.colecao;
+    const ltCorte=diffD(c.data_corte,c.data_retorno_corte);
+    let html=`<div style="background:var(--s2);border-radius:8px;padding:12px;margin-bottom:14px;font-size:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div><div style="color:var(--t3);font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px">Tipo</div>${c.tipo_peca||'—'}</div>
+        <div><div style="color:var(--t3);font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px">Pretendido</div>${c.qtd_pretendida} pçs</div>
+        <div><div style="color:var(--t3);font-size:10px;font-weight:600;text-transform:uppercase;margin-bottom:3px">Cortado</div>${c.qtd_cortada??'—'} pçs</div>
+      </div>
+    </div>
+    <div class="tl">
+      <div class="tli"><div class="tld">${fD(c.data_corte)}</div><div class="tlt">Corte criado</div><div class="tlb">Cortador: ${c.cortador||'—'} · ${c.qtd_pretendida} peças pretendidas</div></div>`;
+    if(c.data_retorno_corte){
+      html+=`<div class="tli"><div class="tld">${fD(c.data_retorno_corte)}</div><div class="tlt">Retorno do corte${ltCorte?' ('+ltCorte+'d)':''}</div><div class="tlb">${c.qtd_cortada} peças · Custo: ${fR(c.custo_corte)}${c.obs_corte?' · '+c.obs_corte:''}</div></div>`;
+    }
+    // Eventos de pagamento do corte
+    itensCortePgto.forEach(it=>{
+      if(it.cancelado){
+        html+=`<div class="tli"><div class="tld">${fD(it.data_cancelamento)}</div><div class="tlt" style="color:var(--rd)">Pagamento de corte cancelado</div><div class="tlb">Motivo: ${it.justificativa_cancelamento||'—'} · ${fR(it.valor)}</div></div>`;
+      } else {
+        html+=`<div class="tli"><div class="tld">${fD(it.created_at?.split('T')[0])}</div><div class="tlt" style="color:var(--gn)">Corte pago</div><div class="tlb">${fR(it.valor)}</div></div>`;
+      }
+    });
+    lotes.forEach(l=>{
+      html+=`<div class="tli"><div class="tld">${fD(l.data_envio)}</div><div class="tlt">Enviado → ${l.faccao||'—'}</div><div class="tlb">${l.qtd_enviada} pçs · ${fR(l.valor_peca)}/pç · Prazo: ${l.prazo_dias}d</div></div>`;
+      // Fretes deste lote
+      fretesLote.filter(f=>f.lote_id===l.id).forEach(f=>{
+        html+=`<div class="tli"><div class="tld">${fD(f.data_frete)}</div><div class="tlt">Frete ${f.tipo}</div><div class="tlb">${fR(f.valor)}${f.obs?' · '+f.obs:''}</div></div>`;
+      });
+      grupos.filter(g=>g.lote_id===l.id).forEach(g=>{
+        if(g.status==='Perda'){
+          html+=`<div class="tli"><div class="tld">${fD(g.data_retorno)}</div><div class="tlt" style="color:var(--rd)">Perda: ${g.qtd_perdida||0} pç(s)</div><div class="tlb" style="color:var(--rd)">Motivo: ${g.obs_perda||'—'}</div></div>`;
+        } else {
+          html+=`<div class="tli"><div class="tld">${fD(g.data_retorno)}</div><div class="tlt">Retorno: ${g.quantidade} pçs OK</div><div class="tlb">Bruto: ${fR(g.valor_bruto)}${g.desconto>0?' · Desc: -'+fR(g.desconto):''}${g.acrescimo>0?' · Acrés: +'+fR(g.acrescimo):''}${g.obs?' · '+g.obs:''} · <b>Líquido: ${fR(g.valor_liquido)}</b></div></div>`;
+        }
+        // Eventos de pagamento deste grupo
+        itensPgto.filter(it=>it.grupo_id===g.id).forEach(it=>{
+          if(it.cancelado){
+            html+=`<div class="tli"><div class="tld">${fD(it.data_cancelamento)}</div><div class="tlt" style="color:var(--rd)">Pagamento de facção cancelado</div><div class="tlb">Motivo: ${it.justificativa_cancelamento||'—'} · ${fR(it.valor)}</div></div>`;
+          } else {
+            html+=`<div class="tli"><div class="tld">${fD(it.created_at?.split('T')[0])}</div><div class="tlt" style="color:var(--gn)">Facção paga</div><div class="tlb">${l.faccao} · ${fR(it.valor)}</div></div>`;
+          }
+        });
+      });
+    });
+    html+='</div>';
+    const totalFac=grupos.reduce((s,g)=>s+g.valor_liquido,0);
+    const totalFretes=fretesLote.reduce((s,f)=>s+f.valor,0);
+    const totalGeral=(c.custo_corte||0)+totalFac+totalFretes;
+    html+=`<div style="background:var(--s2);border-radius:8px;padding:14px;margin-top:14px;font-size:12px">
+      <div style="font-weight:600;margin-bottom:10px;font-size:11px;text-transform:uppercase;letter-spacing:.5px">Resumo de Custos</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t2)">Corte</span><span>${fR(c.custo_corte)}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t2)">Facções</span><span>${fR(totalFac)}</span></div>
+      ${totalFretes>0?`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:var(--t2)">Fretes</span><span>${fR(totalFretes)}</span></div>`:''}
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Total</span><span style="color:var(--yw)">${fR(totalGeral)}</span></div>
+    </div>`;
+    document.getElementById('mo-det-content').innerHTML=html;
+    abrirModal('mo-detalhe');
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+// ===== PAGAMENTOS =====
+let payItems=[];
+let selPay=new Set();
+let ultimoLote=null;
+
+async function loadPagamentos(){
+  try{
+    const[cortes,grupos,lotes,acabs]=await Promise.all([
+      db('cortes?pgto_pendente=eq.true&select=*'),
+      db('grupos_peca?aprovado=eq.true&status=eq.OK&select=*'),
+      db('lotes_faccao?select=id,faccao,modelo,numero_corte,tipo_peca,colecao'),
+      db('acabamentos?aprovado_pagamento=eq.true&status=eq.Concluído / Ag. Pagamento&select=*')
+    ]);
+    const loteMap=Object.fromEntries(lotes.map(l=>[l.id,l]));
+    payItems=[
+      ...cortes.map(c=>({key:'c-'+c.id,tipo:'Corte',ref:c.numero_corte,desc:c.modelo+' · Cortador: '+(c.cortador||'—'),valor:c.custo_corte||0,raw_id:c.id,raw_tipo:'corte'})),
+      ...grupos.map(g=>({key:'g-'+g.id,tipo:'Facção',ref:loteMap[g.lote_id]?.numero_corte||'—',desc:(loteMap[g.lote_id]?.modelo||'—')+' · '+(loteMap[g.lote_id]?.faccao||'—')+' · '+g.quantidade+'pç',valor:g.valor_liquido||0,raw_id:g.id,raw_tipo:'grupo',lote_id:g.lote_id})),
+      ...acabs.map(a=>({key:'a-'+a.id,tipo:'Acabamento',ref:a.modelo||'—',desc:a.modelo+' · '+a.acabador+' · '+a.qtd_pecas+'pç',valor:a.valor_total||0,raw_id:a.id,raw_tipo:'acabamento'}))
+    ];
+    renderPayLista();
+  }catch(e){toast('Erro pagamentos: '+e.message,'err');}
+}
+
+function renderPayLista(){
+  if(!payItems.length){document.getElementById('pay-lista').innerHTML='<div class="nd">Nenhum item aguardando pagamento</div>';return;}
+  const byTipo={'Corte':[],'Facção':[],'Acabamento':[]};
+  payItems.forEach(p=>{if(byTipo[p.tipo])byTipo[p.tipo].push(p);});
+  let html='';
+  for(const[tipo,items] of Object.entries(byTipo)){
+    if(!items.length)continue;
+    const tot=items.reduce((s,i)=>s+i.valor,0);
+    html+=`<div class="gh"><span class="gh-t">${tipo}s</span><span class="gh-v">${fR(tot)}</span></div>`;
+    items.forEach(it=>{
+      const chk=selPay.has(it.key)?'checked':'';
+      html+=`<div style="display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--bd)">
+        <input type="checkbox" ${chk} onchange="togglePay('${it.key}',this.checked)" style="accent-color:var(--yw);width:16px;height:16px;flex-shrink:0">
+        <div style="flex:1;font-size:12px">
+          <span style="color:var(--yw);font-weight:600">#${it.ref}</span>
+          <span class="chip ${it.tipo==='Corte'?'cp':'cb'}" style="margin:0 6px">${it.tipo}</span>
+          ${it.desc}
+        </div>
+        <div style="font-weight:600;color:var(--gn)">${fR(it.valor)}</div>
+      </div>`;
+    });
+  }
+  document.getElementById('pay-lista').innerHTML=html;
+  updatePayTotal();
+}
+
+function togglePay(key,checked){
+  if(checked)selPay.add(key);else selPay.delete(key);
+  updatePayTotal();
+}
+
+function updatePayTotal(){
+  const total=payItems.filter(p=>selPay.has(p.key)).reduce((s,p)=>s+p.valor,0);
+  document.getElementById('pay-total').textContent=fR(total);
+  document.getElementById('btn-gerar').disabled=selPay.size===0;
+}
+
+let gerandoPgto=false;
+async function gerarLotePgto(){
+  if(!selPay.size||gerandoPgto)return;
+  gerandoPgto=true;
+  document.getElementById('btn-gerar').disabled=true;
+  document.getElementById('btn-gerar').textContent='Gerando...';
+  const selecionados=payItems.filter(p=>selPay.has(p.key));
+  const total=selecionados.reduce((s,p)=>s+p.valor,0);
+  try{
+    const[lote]=await db('lotes_pagamento','POST',{data_pgto:hoje(),valor_total:total});
+    for(const it of selecionados){
+      await db('itens_pagamento','POST',{
+        lote_pgto_id:lote.id,
+        tipo:it.tipo,
+        referencia:it.ref,
+        descricao:it.desc,
+        valor:it.valor,
+        corte_id:it.raw_tipo==='corte'?it.raw_id:null,
+        grupo_id:it.raw_tipo==='grupo'?it.raw_id:null,
+        acabamento_id:it.raw_tipo==='acabamento'?it.raw_id:null,
+        cancelado:false
+      });
+      if(it.raw_tipo==='corte'){
+        await db('cortes?id=eq.'+it.raw_id,'PATCH',{status:'Concluído / Pago',pgto_pendente:false});
+      } else if(it.raw_tipo==='acabamento'){
+        await db('acabamentos?id=eq.'+it.raw_id,'PATCH',{status:'Concluído / Pago',aprovado_pagamento:false});
+      } else {
+        await db('grupos_peca?id=eq.'+it.raw_id,'PATCH',{status:'Pago'});
+        if(it.lote_id){
+          const todosGrupos=await db('grupos_peca?lote_id=eq.'+it.lote_id+'&select=status,quantidade');
+          const temOK=todosGrupos.some(g=>g.status==='OK');
+          const loteAtual=facData.find(f=>f.id===it.lote_id);
+          const temConserto=loteAtual&&['Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'].includes(loteAtual.status);
+          let novoStFac;
+          if(temConserto){novoStFac='Ret. Conserto / Pag. Parcial';}
+          else{novoStFac=temOK?'Concluído / Pag. Parcial':'Concluído / Pago';}
+          await db('lotes_faccao?id=eq.'+it.lote_id,'PATCH',{status:novoStFac});
+        }
+      }
+    }
+    ultimoLote={...lote,itens:selecionados};
+    selPay.clear();
+    toast('Lote de pagamento gerado!');
+    loadPagamentos();
+    showPayTab('historico');
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+async function loadHistPgto(){
+  try{
+    const pgtos=await db('lotes_pagamento?select=*&order=created_at.desc');
+    if(!pgtos.length){document.getElementById('pay-hist').innerHTML='<div class="nd">Nenhum pagamento</div>';return;}
+    // Busca todos os itens de todos os lotes
+    const todosItens=await db('itens_pagamento?select=*');
+    document.getElementById('pay-hist').innerHTML=pgtos.map(p=>{
+      const itens=todosItens.filter(i=>i.lote_pgto_id===p.id);
+      const totalCancelado=itens.filter(i=>i.cancelado).reduce((s,i)=>s+i.valor,0);
+      const totalPago=p.valor_total-totalCancelado;
+      const todoCancelado=itens.length>0&&itens.every(i=>i.cancelado);
+      const parcCancelado=!todoCancelado&&totalCancelado>0;
+      let estilo,badge='';
+      if(todoCancelado){
+        estilo='border-color:var(--rd);opacity:.7';
+        badge=`<span class="chip cr" style="margin-left:8px">Cancelado</span>`;
+      } else if(parcCancelado){
+        estilo='border-color:var(--or)';
+        badge=`<span class="chip co" style="margin-left:8px">Parc. Cancelado</span>`;
+      } else {
+        estilo='';
+      }
+      return`<div class="card" style="cursor:pointer;${estilo}" onclick="verDetalhePgto('${p.id}','${fD(p.data_pgto)}',${p.valor_total})">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="font-size:10px;color:var(--t3);text-transform:uppercase;font-weight:600">Lote ${badge}</div>
+            <div style="font-size:14px;font-weight:600;margin-top:2px${todoCancelado?';text-decoration:line-through;color:var(--rd)':''}">${fD(p.data_pgto)}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:22px;font-weight:600;color:${todoCancelado?'var(--rd)':parcCancelado?'var(--or)':'var(--gn)'}${todoCancelado?';text-decoration:line-through':''}">${fR(totalPago)}</div>
+            <div style="font-size:10px;color:var(--t3)">clique para detalhes</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+
+async function verDetalhePgto(pgtoId,data,total){
+  try{
+    const itens=await db('itens_pagamento?lote_pgto_id=eq.'+pgtoId+'&select=*');
+    const byTipo={'Corte':[],'Facção':[],'Acabamento':[]};
+    itens.forEach(i=>(byTipo[i.tipo]||[]).push(i));
+    let html='';
+    for(const[tipo,its] of Object.entries(byTipo)){
+      if(!its.length)continue;
+      const totPago=its.filter(i=>!i.cancelado).reduce((s,i)=>s+i.valor,0);
+      html+=`<div class="gh"><span class="gh-t">${tipo}s</span><span class="gh-v">${fR(totPago)}</span></div>`;
+      its.forEach(i=>html+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--bd);font-size:12px;gap:10px">
+        <div style="flex:1">
+          <span style="color:var(--yw)">#${i.referencia}</span> · ${i.descricao}
+          ${i.cancelado?`<span class="chip cr" style="margin-left:6px">Cancelado</span>`:''}
+          ${i.cancelado&&i.justificativa_cancelamento?`<div style="font-size:10px;color:var(--rd);margin-top:3px">Motivo: ${i.justificativa_cancelamento}</div>`:''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-weight:600;color:${i.cancelado?'var(--rd)':'var(--gn)'}${i.cancelado?';text-decoration:line-through':''}">${fR(i.valor)}</span>
+          ${!i.cancelado?`<button class="btn br bsm" onclick="cancelarItem('${i.id}','${pgtoId}','${data}',${total})">Cancelar</button>`:''}
+        </div>
+      </div>`);
+    }
+    // Total real = só os não cancelados
+    const totalReal=itens.filter(i=>!i.cancelado).reduce((s,i)=>s+i.valor,0);
+    const todoCancelado=itens.length>0&&itens.every(i=>i.cancelado);
+    html+=`<div style="text-align:right;padding:12px 4px;font-size:16px;font-weight:600;color:${todoCancelado?'var(--rd)':'var(--gn)'}${todoCancelado?';text-decoration:line-through':''}">Total Efetivo: ${fR(totalReal)}</div>`;
+    document.getElementById('mo-detpgto-titulo').textContent='Pagamento — '+data;
+    document.getElementById('mo-detpgto-content').innerHTML=html;
+    ultimoLote={data_pgto:data,valor_total:totalReal,itens};
+    abrirModal('mo-detpgto');
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+function cancelarItem(itemId,pgtoId,data,total){
+  document.getElementById('cancel-item-id').value=itemId;
+  document.getElementById('cancel-pgto-id').value=pgtoId;
+  document.getElementById('cancel-pgto-data').value=data;
+  document.getElementById('cancel-pgto-total').value=total;
+  document.getElementById('cancel-justif').value='';
+  abrirModal('mo-cancel');
+}
+
+async function confirmarCancelamento(){
+  const justif=document.getElementById('cancel-justif').value.trim();
+  if(!justif){toast('Justificativa obrigatória','err');return;}
+  const itemId=document.getElementById('cancel-item-id').value;
+  const pgtoId=document.getElementById('cancel-pgto-id').value;
+  const data=document.getElementById('cancel-pgto-data').value;
+  const total=parseFloat(document.getElementById('cancel-pgto-total').value)||0;
+  try{
+    const[item]=await db('itens_pagamento?id=eq.'+itemId+'&select=*');
+    await db('itens_pagamento?id=eq.'+itemId,'PATCH',{cancelado:true,data_cancelamento:hoje(),justificativa_cancelamento:justif});
+    if(item.corte_id){
+      await db('cortes?id=eq.'+item.corte_id,'PATCH',{status:'Concluído / Ag. Pagamento',pgto_pendente:true});
+    }
+    if(item.grupo_id){
+      const[grupo]=await db('grupos_peca?id=eq.'+item.grupo_id+'&select=lote_id');
+      await db('grupos_peca?id=eq.'+item.grupo_id,'PATCH',{status:'OK'});
+      if(grupo?.lote_id){
+        await db('lotes_faccao?id=eq.'+grupo.lote_id,'PATCH',{status:'Concluído / Ag. Pagamento'});
+      }
+    }
+    if(item.acabamento_id){
+      await db('acabamentos?id=eq.'+item.acabamento_id,'PATCH',{status:'Concluído / Ag. Pagamento',aprovado_pagamento:true});
+    }
+    toast('Pagamento cancelado!');
+    fecharModal('mo-cancel');
+    loadHistPgto();
+    verDetalhePgto(pgtoId,data,total);
+    loadPagamentos();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+function imprimirLote(){
+  if(!ultimoLote)return;
+  const w=window.open('','_blank');
+  const rows=(ultimoLote.itens||[]).map(i=>`<tr><td>${i.tipo||i.key?.split('-')[0]}</td><td>#${i.referencia||i.ref}</td><td>${i.descricao||i.desc}</td><td>R$ ${Number(i.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`).join('');
+  w.document.write(`<html><head><title>Pagamento</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px}tfoot td{font-weight:bold}@media print{button{display:none}}</style></head><body>
+    <h2>Lote de Pagamento — ${ultimoLote.data_pgto}</h2>
+    <table><thead><tr><th>Tipo</th><th>Ref</th><th>Descrição</th><th>Valor</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="3">TOTAL</td><td>R$ ${Number(ultimoLote.valor_total).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr></tfoot>
+    </table><br><button onclick="window.print()">Imprimir</button></body></html>`);
+  w.document.close();
+}
+
+function showPayTab(tab){
+  document.getElementById('pt-pagar').style.display=tab==='pagar'?'block':'none';
+  document.getElementById('pt-historico').style.display=tab==='historico'?'block':'none';
+  document.querySelectorAll('.tabs .tab').forEach((b,i)=>b.classList.toggle('active',(i===0&&tab==='pagar')||(i===1&&tab==='historico')));
+  if(tab==='historico')loadHistPgto();
+  if(tab==='pagar')loadPagamentos();
+}
+
+// ===== RELATORIOS =====
+// ===== ACABAMENTOS =====
+let acabamentosData=[];
+
+async function loadAcabamentos(){
+  try{
+    acabamentosData=await db('acabamentos?select=*&order=created_at.desc');
+    renderAcabamentos();
+  }catch(e){toast('Erro acabamentos: '+e.message,'err');}
+}
+
+function chipAcab(s){
+  const m={'Em Acabamento':'cb','Concluído / Ag. Pagamento':'co','Concluído / Pago':'cg'};
+  return`<span class="chip ${m[s]||'cgr'}">${s}</span>`;
+}
+
+function renderAcabamentos(){
+  let d=[...acabamentosData];
+  const st=document.getElementById('fa-st').value;
+  const acab=document.getElementById('fa-acab').value.toLowerCase();
+  const modAcab=document.getElementById('fa-mod').value.toLowerCase();
+  if(st)d=d.filter(a=>a.status===st);
+  if(acab)d=d.filter(a=>a.acabador?.toLowerCase().includes(acab));
+  if(modAcab)d=d.filter(a=>a.modelo?.toLowerCase().includes(modAcab));
+  if(!d.length){document.getElementById('tb-acabamentos').innerHTML='<tr><td colspan="11" class="nd">Nenhum acabamento</td></tr>';return;}
+  const now=new Date();
+  document.getElementById('tb-acabamentos').innerHTML=d.map(a=>{
+    const p=new Date(a.data_envio);p.setDate(p.getDate()+(a.prazo_dias||0));
+    const diff=Math.ceil((p-now)/(864e5));
+    const cc=a.status.startsWith('Concluído')?'cg':diff<0?'cr':diff<=2?'cy':'cg';
+    const ct=a.status.startsWith('Concluído')?'OK':diff<0?Math.abs(diff)+'d atraso':diff===0?'hoje':diff+'d';
+    const btns=[];
+    if(a.status==='Em Acabamento')btns.push(`<button class="btn bgr bsm" onclick="abrirRetornoAcab('${a.id}')">↩ Retorno</button>`);
+    btns.push(`<button class="btn br bsm" onclick="delAcabamento('${a.id}')" aria-label="Excluir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`);
+    return`<tr>
+      <td style="color:var(--yw);font-weight:600">${a.modelo||'—'}</td>
+      <td>${a.colecao||'—'}</td>
+      <td><b>${a.acabador}</b></td>
+      <td>${a.qtd_pecas}</td>
+      <td>${fR(a.valor_por_peca)}</td>
+      <td style="color:var(--gn);font-weight:600">${fR(a.valor_total)}</td>
+      <td>${fD(a.data_envio)}</td>
+      <td>${a.data_envio&&a.prazo_dias?new Date(new Date(a.data_envio).getTime()+a.prazo_dias*864e5).toLocaleDateString('pt-BR'):'—'}</td>
+      <td><span class="chip ${cc}">${ct}</span></td>
+      <td>${chipAcab(a.status)}</td>
+      <td style="white-space:nowrap;display:flex;gap:4px">${btns.join('')}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function abrirNovoAcabamento(){
+  document.getElementById('acab-id').value='';
+  document.getElementById('acab-acabador').value='';
+  document.getElementById('acab-qtd').value='';
+  document.getElementById('acab-vlr').value='';
+  document.getElementById('acab-data').value=hoje();
+  document.getElementById('acab-prazo').value='3';
+  document.getElementById('acab-obs').value='';
+  document.getElementById('acab-calc').innerHTML='';
+  document.getElementById('mo-acab-titulo').textContent='Novo Acabamento';
+  // Carrega lotes concluídos ou em produção
+  try{
+    const lotes=await db('lotes_faccao?select=id,modelo,colecao,faccao,qtd_enviada&order=created_at.desc');
+    const sel=document.getElementById('acab-lote');
+    sel.innerHTML='<option value="">Selecione um lote...</option>'+lotes.map(l=>`<option value="${l.id}" data-modelo="${l.modelo||''}" data-colecao="${l.colecao||''}" data-qtd="${l.qtd_enviada||0}">${l.modelo||'—'} · ${l.colecao||'—'} · ${l.faccao||'—'} (${l.qtd_enviada||0} pçs)</option>`).join('');
+  }catch(e){}
+  abrirModal('mo-acabamento');
+}
+
+function calcAcabamento(){
+  const qtd=parseInt(document.getElementById('acab-qtd').value)||0;
+  const vlr=parseFloat(document.getElementById('acab-vlr').value)||0;
+  const total=qtd*vlr;
+  document.getElementById('acab-calc').innerHTML=total>0?
+    `<div style="display:flex;justify-content:space-between;font-weight:600"><span>Total</span><span style="color:var(--gn)">${fR(total)}</span></div>`:'';
+}
+
+async function salvarAcabamento(){
+  const loteId=document.getElementById('acab-lote').value;
+  const acabador=document.getElementById('acab-acabador').value.trim().toUpperCase();
+  const qtd=parseInt(document.getElementById('acab-qtd').value)||0;
+  const vlr=parseFloat(document.getElementById('acab-vlr').value)||0;
+  const data=document.getElementById('acab-data').value;
+  const prazo=parseInt(document.getElementById('acab-prazo').value)||3;
+  const obs=document.getElementById('acab-obs').value;
+  if(!loteId||!acabador||!qtd||!vlr||!data){toast('Preencha todos os campos obrigatórios','err');return;}
+  const sel=document.getElementById('acab-lote');
+  const opt=sel.options[sel.selectedIndex];
+  try{
+    await db('acabamentos','POST',{
+      lote_id:loteId,
+      modelo:opt.dataset.modelo,
+      colecao:opt.dataset.colecao,
+      acabador,
+      qtd_pecas:qtd,
+      valor_por_peca:vlr,
+      valor_total:qtd*vlr,
+      prazo_dias:prazo,
+      data_envio:data,
+      obs,
+      status:'Em Acabamento',
+      aprovado_pagamento:false
+    });
+    toast('Acabamento registrado!');fecharModal('mo-acabamento');loadAcabamentos();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+function abrirRetornoAcab(id){
+  const a=acabamentosData.find(x=>x.id===id);if(!a)return;
+  document.getElementById('ra-id').value=id;
+  document.getElementById('mo-ret-acab-titulo').textContent='Retorno — '+a.acabador+' · '+a.modelo;
+  document.getElementById('ra-info').textContent=a.qtd_pecas+' peças · '+fR(a.valor_por_peca)+'/pç · Total: '+fR(a.valor_total);
+  document.getElementById('ra-data').value=hoje();
+  document.getElementById('ra-obs').value='';
+  abrirModal('mo-ret-acab');
+}
+
+async function salvarRetornoAcab(){
+  const id=document.getElementById('ra-id').value;
+  const dataRet=document.getElementById('ra-data').value;
+  const obs=document.getElementById('ra-obs').value;
+  if(!dataRet){toast('Informe a data de retorno','err');return;}
+  try{
+    await db('acabamentos?id=eq.'+id,'PATCH',{
+      status:'Concluído / Ag. Pagamento',
+      data_retorno:dataRet,
+      aprovado_pagamento:true,
+      obs:obs||null
+    });
+    toast('Retorno registrado! Acabamento em pagamentos.');
+    fecharModal('mo-ret-acab');loadAcabamentos();loadPagamentos();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+async function delAcabamento(id){
+  if(!confirm('Excluir este acabamento?'))return;
+  try{
+    // Verifica se tem pagamento ativo
+    const itens=await db('itens_pagamento?acabamento_id=eq.'+id+'&cancelado=eq.false&select=id');
+    if(itens.length>0){toast('Cancele o pagamento antes de excluir','err');return;}
+    await db('acabamentos?id=eq.'+id,'DELETE');
+    toast('Excluído');loadAcabamentos();
+  }catch(e){toast('Erro: '+e.message,'err');}
+}
+
+// ===== FECHAMENTO MENSAL =====
+async function executarFechamento(){
+  const mes=document.getElementById('fech-mes').value;
+  const salario=parseFloat(document.getElementById('fech-salario').value)||0;
+  if(!mes||!salario){toast('Informe mês e salário','err');return;}
+  const btnF=document.querySelector('[onclick="executarFechamento()"]');
+  if(btnF){if(btnF.disabled)return;btnF.disabled=true;btnF.textContent='Processando...';}
+  try{
+    const jaExiste=await db('fechamentos_mensais?mes=eq.'+mes+'&select=id,total_pecas,custo_por_peca');
+    if(jaExiste.length){const conf=confirm('Já existe um fechamento para '+mes+' ('+jaExiste[0].total_pecas+' peças).\nDeseja criar outro mesmo assim? O anterior NÃO será removido.');if(!conf){if(btnF){btnF.disabled=false;btnF.textContent='Fechar Mês';}return;}}
+    // Busca cortes internos do mês não fechados
+    const dtIni=mes+'-01';
+    const dtFim=mes+'-31';
+    const cortes=await db('cortes?externo=eq.false&status=eq.Ag. Fechamento Mensal&data_corte=gte.'+dtIni+'&data_corte=lte.'+dtFim+'&select=*');
+    if(!cortes.length){toast('Nenhum corte interno encontrado para '+mes,'err');return;}
+    const totalPecas=cortes.reduce((s,c)=>s+(c.qtd_cortada||0),0);
+    if(!totalPecas){toast('Total de peças é zero','err');return;}
+    const custoPorPeca=salario/totalPecas;
+
+    // Atualiza cada corte com o custo distribuído
+    for(const c of cortes){
+      const custoCorte=(c.qtd_cortada||0)*custoPorPeca;
+      await db('cortes?id=eq.'+c.id,'PATCH',{
+        custo_corte:parseFloat(custoCorte.toFixed(2)),
+        salario_distribuido:parseFloat(custoCorte.toFixed(2)),
+        status:'Concluído / Ag. Pagamento',
+        pgto_pendente:false // interno não gera pagamento
+      });
+    }
+
+    // Registra fechamento
+    await db('fechamentos_mensais','POST',{
+      mes,
+      salario,
+      total_pecas:totalPecas,
+      custo_por_peca:parseFloat(custoPorPeca.toFixed(2))
+    });
+
+    toast('Fechamento de '+mes+' concluído! '+cortes.length+' cortes · '+totalPecas+' peças · '+fR(custoPorPeca)+'/pç');
+    document.getElementById('fech-mes').value='';
+    document.getElementById('fech-salario').value='';
+    loadRel();
+  }catch(e){toast('Erro: '+e.message,'err');}
+  finally{if(btnF){btnF.disabled=false;btnF.textContent='Fechar Mês';}}
+}
+
+async function loadFechamentos(){
+  try{
+    const fechs=await db('fechamentos_mensais?select=*&order=created_at.desc&limit=12');
+    const el=document.getElementById('fech-historico');
+    if(!el)return;
+    el.innerHTML=fechs.length?fechs.map(f=>`
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px">
+        <div><b>${f.mes}</b> · ${f.total_pecas} peças · ${fR(f.custo_por_peca)}/pç</div>
+        <div style="color:var(--gn);font-weight:600">${fR(f.salario)}</div>
+      </div>`).join(''):'<div class="nd" style="padding:12px">Nenhum fechamento</div>';
+  }catch(e){}
+}
+
+async function gerarRelLancamento(){
+  const mes=document.getElementById('rel-lanc-mes').value;
+  const el=document.getElementById('rel-lanc-result');
+  if(!mes){el.innerHTML='<div style="color:var(--rd);font-size:12px">Selecione um mês de lançamento.</div>';return;}
+  el.innerHTML='<div class="nd"><span class="sp"></span>Carregando...</div>';
+  try{
+    const[lMods,cortes]=await Promise.all([
+      db('lanc_modelos?select=modelo,colecao_atual,nome_exibicao&colecao_atual=eq.'+encodeURIComponent(mes)),
+      db('cortes?select=modelo,qtd_cortada,numero_corte')
+    ]);
+    if(!lMods.length){el.innerHTML='<div class="nd">Nenhum modelo cadastrado para este mês de lançamento.</div>';return;}
+    const cMap={};
+    cortes.forEach(c=>{const n=(c.modelo||'').trim();if(!cMap[n])cMap[n]={total:0,lista:[]};cMap[n].total+=(c.qtd_cortada||0);if(c.qtd_cortada)cMap[n].lista.push('#'+(c.numero_corte||'?')+' ('+c.qtd_cortada+' pcs)');});
+    let tot=0;
+    const rows=lMods.map(m=>{const n=(m.modelo||'').trim(),exib=(m.nome_exibicao||'').trim()||n,d=cMap[n]||{total:0,lista:[]};tot+=d.total;return`<tr><td style="font-weight:600;color:var(--yw)">${exib}${exib!==n?'<span title="Nome original: '+n+'" style="font-size:10px;color:var(--t3);margin-left:5px;cursor:help">✎</span>':''}</td><td style="font-weight:600;text-align:center;color:${d.total>0?'var(--gn)':'var(--t3)'}">${d.total||'—'}</td><td style="font-size:11px;color:var(--t2)">${d.lista.join(', ')||'Nenhum corte encontrado'}</td></tr>`;}).join('');
+    el.innerHTML=`<div style="margin-bottom:10px;font-size:12px;color:var(--t2)">${lMods.length} modelo(s) · <strong style="color:var(--yw)">${tot} peças cortadas</strong> para ${mes}</div><div class="tw"><table style="min-width:500px"><thead><tr><th>Modelo</th><th style="text-align:center">Peças Cortadas</th><th>Detalhe dos Cortes</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td style="font-weight:600;padding:10px 12px;border-top:1px solid var(--bd)">TOTAL</td><td style="font-weight:600;color:var(--yw);text-align:center;padding:10px 12px;border-top:1px solid var(--bd)">${tot}</td><td style="padding:10px 12px;border-top:1px solid var(--bd)"></td></tr></tfoot></table></div>`;
+  }catch(e){el.innerHTML='<div style="color:var(--rd);font-size:12px">Erro: '+e.message+'</div>';}
+}
+async function loadRel(){
+  try{
+    // Lead time usa lotes com status que contém "Concluído"
+    const[lotes,grupos,pgtos,pgItens,cortes]=await Promise.all([
+      db('lotes_faccao?select=*'),
+      db('grupos_peca?select=*'),
+      db('lotes_pagamento?select=*&order=created_at.desc'),
+      db('itens_pagamento?select=*'),
+      db('cortes?select=colecao&order=colecao.asc')
+    ]);
+
+    // Só lotes concluídos (qualquer status com "Concluído")
+    const lotesConc=lotes.filter(l=>l.status?.startsWith('Concluído'));
+
+    // Lead time por tipo
+    const byTipo={};
+    lotesConc.forEach(l=>{
+      if(!l.tipo_peca||!l.prazo_dias)return;
+      if(!byTipo[l.tipo_peca])byTipo[l.tipo_peca]=[];
+      byTipo[l.tipo_peca].push(l.prazo_dias);
+    });
+    document.getElementById('rel-tipo').innerHTML=Object.keys(byTipo).length?
+      `<table><thead><tr><th>Tipo</th><th>Lead Time Médio</th><th>Lotes</th></tr></thead><tbody>${Object.entries(byTipo).map(([t,d])=>({t,avg:d.reduce((a,b)=>a+b,0)/d.length,n:d.length})).sort((a,b)=>b.avg-a.avg).map(({t,avg,n})=>`<tr><td>${t}</td><td>${avg.toFixed(1)} dias</td><td>${n}</td></tr>`).join('')}</tbody></table>`
+      :'<div class="nd">Dados insuficientes — conclua lotes para ver</div>';
+
+    // Lead time por facção
+    const byFac={};
+    lotesConc.forEach(l=>{
+      if(!l.faccao||!l.prazo_dias)return;
+      if(!byFac[l.faccao])byFac[l.faccao]=[];
+      byFac[l.faccao].push(l.prazo_dias);
+    });
+    document.getElementById('rel-fac').innerHTML=Object.keys(byFac).length?
+      `<table><thead><tr><th>Facção</th><th>Lead Time Médio</th><th>Lotes</th></tr></thead><tbody>${Object.entries(byFac).map(([f,d])=>({f,avg:d.reduce((a,b)=>a+b,0)/d.length,n:d.length})).sort((a,b)=>b.avg-a.avg).map(({f,avg,n})=>`<tr><td>${f}</td><td>${avg.toFixed(1)} dias</td><td>${n}</td></tr>`).join('')}</tbody></table>`
+      :'<div class="nd">Dados insuficientes</div>';
+
+    // Preço médio por tipo
+    const precoTipo={};
+    lotesConc.forEach(l=>{
+      if(!l.tipo_peca||!l.valor_peca)return;
+      if(!precoTipo[l.tipo_peca])precoTipo[l.tipo_peca]=[];
+      precoTipo[l.tipo_peca].push(l.valor_peca);
+    });
+    document.getElementById('rel-preco').innerHTML=Object.keys(precoTipo).length?
+      `<table><thead><tr><th>Tipo</th><th>Preço Médio/Pç</th><th>Lotes</th></tr></thead><tbody>${Object.entries(precoTipo).map(([t,v])=>({t,avg:v.reduce((a,b)=>a+b,0)/v.length,n:v.length})).sort((a,b)=>b.avg-a.avg).map(({t,avg,n})=>`<tr><td>${t}</td><td>${fR(avg)}</td><td>${n}</td></tr>`).join('')}</tbody></table>`
+      :'<div class="nd">Dados insuficientes</div>';
+
+    // Histórico de pagamentos com valores reais (descontando cancelados)
+    
+    try{const lm=await db('lanc_modelos?select=colecao_atual&order=colecao_atual.asc');const mu=[...new Set(lm.map(m=>m.colecao_atual||'').filter(Boolean))];const sel=document.getElementById('rel-lanc-mes');if(sel){const cur=sel.value;sel.innerHTML='<option value="">Selecione o mês...</option>'+mu.map(m=>`<option${m===cur?' selected':''} value="${m}">${m}</option>`).join('');}}catch(e){}
+
+    document.getElementById('rel-pgtos').innerHTML=pgtos.length?
+      pgtos.map(p=>{
+        const itens=pgItens.filter(i=>i.lote_pgto_id===p.id);
+        const totalReal=itens.filter(i=>!i.cancelado).reduce((s,i)=>s+i.valor,0);
+        const todoCancelado=itens.length>0&&itens.every(i=>i.cancelado);
+        const parcCancelado=!todoCancelado&&itens.some(i=>i.cancelado);
+        const cor=todoCancelado?'var(--rd)':parcCancelado?'var(--or)':'var(--gn)';
+        const badge=todoCancelado?'<span class="chip cr" style="margin-left:6px">Cancelado</span>':parcCancelado?'<span class="chip co" style="margin-left:6px">Parc. Cancelado</span>':'';
+        return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer" onclick="verDetalhePgto('${p.id}','${fD(p.data_pgto)}',${p.valor_total})">
+          <div><div style="font-size:13px;font-weight:600${todoCancelado?';text-decoration:line-through;color:var(--rd)':''}">${fD(p.data_pgto)} ${badge}</div>
+          <div style="font-size:11px;color:var(--t3)">${itens.filter(i=>!i.cancelado).length} itens · clique para ver</div></div>
+          <div style="font-size:15px;font-weight:600;color:${cor}${todoCancelado?';text-decoration:line-through':''}">${fR(totalReal)}</div>
+        </div>`;
+      }).join('')
+      :'<div class="nd">Nenhum pagamento</div>';
+
+    // Popula dropdown de coleções
+    const colecoes=[...new Set(cortes.map(c=>c.colecao).filter(Boolean))].sort();
+    const sel=document.getElementById('rel-colecao');
+    const vAtual=sel.value;
+    sel.innerHTML='<option value="">Todas</option>'+colecoes.map(c=>`<option value="${c}">${c}</option>`).join('');
+    sel.value=vAtual;
+    loadFechamentos();
+  }catch(e){toast('Erro relatórios: '+e.message,'err');}
+}
+
+async function gerarRelColecao(){
+  const dtIni=document.getElementById('rel-dt-ini').value;
+  const dtFim=document.getElementById('rel-dt-fim').value;
+  const colecao=document.getElementById('rel-colecao').value;
+  const status=document.getElementById('rel-status').value;
+
+  const el=document.getElementById('rel-colecao-result');
+  el.innerHTML='<div class="nd"><span class="sp"></span> Carregando...</div>';
+
+  try{
+    let query='cortes?select=*&order=colecao.asc,modelo.asc';
+    if(dtIni)query+='&data_corte=gte.'+dtIni;
+    if(dtFim)query+='&data_corte=lte.'+dtFim;
+    if(colecao)query+='&colecao=eq.'+encodeURIComponent(colecao);
+    if(status)query+='&status=eq.'+encodeURIComponent(status);
+
+    const cortes=await db(query);
+    if(!cortes.length){el.innerHTML='<div class="nd">Nenhum corte encontrado com os filtros selecionados</div>';return;}
+
+    // Aviso de mês não fechado
+    const temNaoFechado=cortes.some(c=>c.status==='Ag. Fechamento Mensal');
+    const avisoMes=temNaoFechado?`<div style="background:rgba(232,197,71,.1);border:1px solid var(--yw);border-radius:8px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--yw)">
+      <b>Atenção:</b> Este período contém cortes internos com custo pendente de fechamento mensal. Os valores de custo podem variar até o fechamento do mês.
+    </div>`:'';
+
+    // Busca lotes e grupos vinculados
+    const ids=cortes.map(c=>c.id).join(',');
+    const loteIds2=[];
+    const[lotes,itensPgto]=await Promise.all([
+      db('lotes_faccao?corte_id=in.('+ids+')&select=*'),
+      db('itens_pagamento?cancelado=eq.false&select=*')
+    ]);
+    lotes.forEach(l=>loteIds2.push(l.id));
+    let grupos=[],fretes=[];
+    if(loteIds2.length){
+      [grupos,fretes]=await Promise.all([
+        db('grupos_peca?lote_id=in.('+loteIds2.join(',')+')'+'&select=*'),
+        db('fretes_lote?lote_id=in.('+loteIds2.join(',')+')'+'&select=*')
+      ]);
+    }
+
+    // Totais globais
+    let totPretendido=0,totCortado=0,totEnviado=0,totRetornado=0,totCorte=0,totFac=0;
+
+    const rows=cortes.map(c=>{
+      const lotesCorte=lotes.filter(l=>l.corte_id===c.id);
+      const gruposCorte=grupos.filter(g=>lotesCorte.find(l=>l.id===g.lote_id));
+      const custoFac=gruposCorte.reduce((s,g)=>s+g.valor_liquido,0);
+      const freteLote=fretes.filter(f=>lotesCorte.find(l=>l.id===f.lote_id)).reduce((s,f)=>s+f.valor,0);
+      const custoCorte=c.custo_corte||0;
+      const total=custoCorte+custoFac+freteLote;
+      const enviado=lotesCorte.reduce((s,l)=>s+(l.qtd_enviada||0),0);
+      const retornado=gruposCorte.reduce((s,g)=>s+g.quantidade,0);
+
+      totPretendido+=c.qtd_pretendida||0;
+      totCortado+=c.qtd_cortada||0;
+      totEnviado+=enviado;
+      totRetornado+=retornado;
+      totCorte+=custoCorte;
+      totFac+=custoFac+freteLote;
+
+      return`<tr style="cursor:pointer" onclick="verDetalhe('${c.id}')">
+        <td style="color:var(--yw);font-weight:600">${c.numero_corte}</td>
+        <td>${c.modelo||'—'}</td>
+        <td>${c.colecao||'—'}</td>
+        <td><span class="chip cgr">${c.tipo_peca||'—'}</span></td>
+        <td>${c.qtd_pretendida||0}</td>
+        <td>${c.qtd_cortada??'—'}</td>
+        <td>${enviado||'—'}</td>
+        <td>${retornado||'—'}</td>
+        <td>${custoCorte?fR(custoCorte):'—'}</td>
+        <td>${custoFac?fR(custoFac):'—'}</td>
+        <td style="font-weight:600;color:var(--yw)">${total?fR(total):'—'}</td>
+        <td>${chipCorte(c.status)}</td>
+      </tr>`;
+    }).join('');
+
+    el.innerHTML=`
+      ${avisoMes}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px">
+        <div class="stat"><div class="sl">Pretendido</div><div class="sv">${totPretendido}</div></div>
+        <div class="stat"><div class="sl">Cortado</div><div class="sv" style="color:var(--yw)">${totCortado}</div></div>
+        <div class="stat"><div class="sl">Enviado Facção</div><div class="sv" style="color:var(--bl)">${totEnviado}</div></div>
+        <div class="stat"><div class="sl">Retornado</div><div class="sv" style="color:var(--gn)">${totRetornado}</div></div>
+        <div class="stat"><div class="sl">Custo Cortes</div><div class="sv" style="font-size:16px;color:var(--t2)">${fR(totCorte)}</div></div>
+        <div class="stat"><div class="sl">Custo Facções</div><div class="sv" style="font-size:16px;color:var(--t2)">${fR(totFac)}</div></div>
+        <div class="stat"><div class="sl">Total Geral</div><div class="sv" style="font-size:16px;color:var(--yw)">${fR(totCorte+totFac)}</div></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>Referência</th><th>Coleção</th><th>Tipo</th><th>Prev.</th><th>Cortado</th><th>Enviado</th><th>Retornado</th><th>C. Corte</th><th>C. Facção</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr style="background:var(--s2)">
+            <td colspan="4" style="font-weight:600;padding:10px 12px">TOTAIS</td>
+            <td style="padding:10px 12px">${totPretendido}</td>
+            <td style="padding:10px 12px">${totCortado}</td>
+            <td style="padding:10px 12px">${totEnviado}</td>
+            <td style="padding:10px 12px">${totRetornado}</td>
+            <td style="padding:10px 12px">${fR(totCorte)}</td>
+            <td style="padding:10px 12px">${fR(totFac)}</td>
+            <td style="padding:10px 12px;font-weight:600;color:var(--yw)">${fR(totCorte+totFac)}</td>
+            <td></td>
+          </tr></tfoot>
+        </table>
+      </div>
+      <div style="font-size:11px;color:var(--t3);margin-top:8px">Clique em qualquer linha para ver o detalhamento completo da referência</div>`;
+
+  }catch(e){toast('Erro: '+e.message,'err');el.innerHTML='<div class="nd">Erro ao carregar</div>';}
+}
+
+// ===== AUTH =====
+let authToken=null;
+
+async function fazerLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const senha=document.getElementById('login-senha').value;
+  const errEl=document.getElementById('login-err');
+  const btnEl=document.getElementById('btn-login');
+  if(!email||!senha){errEl.textContent='Preencha email e senha.';return;}
+  errEl.textContent='';
+  btnEl.textContent='Entrando...';btnEl.disabled=true;
+  try{
+    const r=await fetch(`${SB}/auth/v1/token?grant_type=password`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':KEY},
+      body:JSON.stringify({email,password:senha})
+    });
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error_description||data.msg||'Credenciais inválidas');
+    authToken=data.access_token;
+    H['Authorization']='Bearer '+authToken;
+    document.getElementById('user-email').textContent=email;
+    document.getElementById('login-screen').classList.remove('show');
+    loadDash();
+  }catch(e){
+    errEl.textContent=e.message;
+  }finally{
+    btnEl.textContent='Entrar';btnEl.disabled=false;
+  }
+}
+
+async function fazerLogout(){
+  if(!confirm('Deseja sair do sistema?'))return;
+  try{
+    await fetch(`${SB}/auth/v1/logout`,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+authToken}});
+  }catch(e){}
+  authToken=null;
+  H['Authorization']='Bearer '+KEY;
+  document.getElementById('login-screen').classList.add('show');
+  document.getElementById('login-email').value='';
+  document.getElementById('login-senha').value='';
+  document.getElementById('login-err').textContent='';
+  document.getElementById('user-email').textContent='';
+}
+
+
+// ===== LANCAMENTOS =====
+let lancMods=[],lancEvts={},lancEditId=null,lancDelId=null,lancImpList=[],lancImpSel=new Set(),lancSelIds=new Set(),lancEditEvtId=null,lancImpListFull=[],lancExistentes=new Set();
+async function loadLancamentos(tent=0){try{const[mods,evts]=await Promise.all([db('lanc_modelos?select=*&order=colecao_atual.asc,modelo.asc'),db('lanc_eventos?select=*&order=data.asc')]);lancMods=mods;lancEvts={};evts.forEach(e=>{if(!lancEvts[e.modelo_id])lancEvts[e.modelo_id]=[];lancEvts[e.modelo_id].push(e);});lancSelIds=new Set();atualizarFiltrosLanc();renderLanc();renderSumLanc();}catch(e){if((e.message||'').includes('future')&&tent<3){await new Promise(r=>setTimeout(r,1500));return loadLancamentos(tent+1);}toast('Erro lançamentos: '+e.message,'err');}}
+function getLancEvs(id){return lancEvts[id]||[];}
+function getLancado(m){return getLancEvs(m.id).reduce((s,e)=>s+e.qtd,0);}
+function getLancStatus(m){const l=getLancado(m);if(l===0)return'Pendente';if(l>=m.qtd_total)return'Completo';return'Parcial';}
+function fmtLD(d){if(!d)return'—';const[y,mo,dy]=d.split('-');return dy+'/'+mo+'/'+y;}
+function renderSumLanc(){const pend=lancMods.filter(m=>getLancStatus(m)==='Pendente').length,parc=lancMods.filter(m=>getLancStatus(m)==='Parcial').length,comp=lancMods.filter(m=>getLancStatus(m)==='Completo').length,alc=lancMods.reduce((s,m)=>s+Math.max(0,m.qtd_total-getLancado(m)),0);document.getElementById('ls-tot').textContent=lancMods.length||'0';document.getElementById('ls-pend').textContent=pend||'0';document.getElementById('ls-parc').textContent=parc||'0';document.getElementById('ls-comp').textContent=comp||'0';document.getElementById('ls-alc').textContent=alc||'0';}
+function atualizarFiltrosLanc(){const cols=[...new Set(lancMods.map(m=>m.colecao_atual||m.colecao_original||'').filter(Boolean))].sort();const sc=document.getElementById('lf-col'),cv=sc.value;sc.innerHTML='<option value="">Todas as coleções</option>'+cols.map(c=>`<option${c===cv?' selected':''} value="${c}">${c}</option>`).join('');const meses=new Set();Object.values(lancEvts).flat().forEach(e=>{if(e.data){const d=new Date(e.data+'T12:00');meses.add(d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0'));}});const sm=document.getElementById('lf-mes'),mv=sm.value,MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];sm.innerHTML='<option value="">Todos os meses de lançamento</option>'+[...meses].sort().reverse().map(m=>{const[y,mo]=m.split('-');return`<option${m===mv?' selected':''} value="${m}">${MESES[+mo-1]}/${y}</option>`;}).join('');}
+function renderLanc(){const q=(document.getElementById('lf-srch').value||'').toLowerCase(),fc=document.getElementById('lf-col').value,fs=document.getElementById('lf-st').value,fm=document.getElementById('lf-mes').value;let rows=lancMods.map(m=>{const evs=getLancEvs(m.id).slice().sort((a,b)=>a.data.localeCompare(b.data)),lanc=evs.reduce((s,e)=>s+e.qtd,0),aLanc=Math.max(0,m.qtd_total-lanc),status=getLancStatus(m),ultimo=evs.length?evs.slice().sort((a,b)=>b.data.localeCompare(a.data))[0].data:null;return{...m,lanc,aLanc,status,ultimo,_evs:evs};});if(q)rows=rows.filter(r=>(r.modelo||'').toLowerCase().includes(q)||(r.ref||'').toLowerCase().includes(q)||(r.nome_exibicao||'').toLowerCase().includes(q));if(fc)rows=rows.filter(r=>(r.colecao_atual||r.colecao_original||'')===fc);if(fs)rows=rows.filter(r=>r.status===fs);if(fm)rows=rows.filter(r=>r._evs.some(e=>{if(!e.data)return false;const d=new Date(e.data+'T12:00');return(d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0'))===fm;}));document.getElementById('lf-info').textContent=rows.length+' modelo'+(rows.length!==1?'s':'');if(!rows.length){document.getElementById('tb-lanc').innerHTML='<tr><td colspan="11" class="nd">Nenhum modelo encontrado.</td></tr>';renderSelBarLanc();return;}const chipSt=s=>s==='Completo'?'<span class="chip cg">Completo</span>':s==='Parcial'?'<span class="chip co">Parcial</span>':'<span class="chip cr">Pendente</span>',barC=s=>s==='Completo'?'var(--gn)':s==='Parcial'?'var(--or)':'var(--rd)';let html='';rows.forEach(r=>{const pct=r.qtd_total>0?Math.min(100,Math.round(r.lanc/r.qtd_total*100)):0,col=r.colecao_atual||r.colecao_original||'—',eid='lev-'+r.id,sn=r.modelo.replace(/'/g,"\\'"),chk=lancSelIds.has(r.id);html+=`<tr><td style="width:30px"><input type="checkbox" ${chk?'checked':''} onchange="toggleLancSel('${r.id}',this.checked)" style="accent-color:var(--yw);width:14px;height:14px;cursor:pointer"></td><td><button class="xbtn" onclick="toggleLancEv('${eid}',this)">+</button></td><td style="font-size:11px;color:var(--t2)">${r.ref||'—'}</td><td style="font-weight:600;color:var(--yw)">${r.nome_exibicao?`${r.nome_exibicao}<span title="Nome original: ${r.modelo.replace(/"/g,'&quot;')}" style="color:var(--yw);cursor:help;font-size:10px;vertical-align:super;margin-left:1px">*</span>\u00a0<button class="xbtn" title="Renomear" onclick="abrirRenomearLanc('${r.id}')" style="font-size:11px;opacity:.7" aria-label="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>`:html+='',`${r.modelo}\u00a0<button class="xbtn" title="Renomear" onclick="abrirRenomearLanc('${r.id}')" style="font-size:11px;opacity:.6" aria-label="Editar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>`}</td><td><span style="font-size:12px">${col}</span> <button class="btn bg bsm" style="font-size:10px;padding:2px 7px" onclick="abrirColLanc('${r.id}')">&#9998;</button></td><td style="font-weight:600">${r.qtd_total}</td><td style="font-weight:600;color:${r.lanc>0?'var(--gn)':'var(--t3)'}">${r.lanc||'—'}</td><td style="color:${r.aLanc>0?'var(--or)':'var(--t3)'}">${r.aLanc||'—'}</td><td>${chipSt(r.status)}<div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${barC(r.status)}"></div></div><span class="prog-pct">${pct}%</span></div></td><td style="font-size:12px;color:var(--t2)">${r._evs.length?r._evs.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(e=>fmtLD(e.data)).join(', '):'—'}</td><td style="white-space:nowrap"><button class="btn bgr bsm" onclick="abrirAddLanc('${r.id}','${sn}',${r.aLanc})">+ Lançar</button> <button class="btn br bsm" onclick="delModLanc('${r.id}','${sn}')">&#10005;</button></td></tr><tr class="ev-row" id="${eid}"><td colspan="11"><div class="ev-inner">${r._evs.length===0?'<div style="font-size:11px;color:var(--t3);padding:6px 0">Nenhum lançamento registrado ainda.</div>':r._evs.slice().sort((a,b)=>b.data.localeCompare(a.data)).map(e=>`<div class="ev-item"><span class="ev-date">${fmtLD(e.data)}</span><span class="ev-qtd">${e.qtd} pcs</span><span class="ev-obs">${e.obs||''}</span><button class="btn bg bsm" style="font-size:10px" onclick="abrirEditLancEvt('${e.id}','${e.data}',${e.qtd},'${(e.obs||'').replace(/'/g,"\\'")}')">&#9998;</button><button class="btn br bsm" onclick="abrirDelLanc('${e.id}','${fmtLD(e.data)}',${e.qtd})">&#10005;</button></div>`).join('')}<div style="margin-top:10px"><button class="btn bgr bsm" onclick="abrirAddLanc('${r.id}','${sn}',${r.aLanc})">+ Novo lançamento</button></div></div></td></tr>`;});document.getElementById('tb-lanc').innerHTML=html;renderSelBarLanc();}
+function renderSelBarLanc(){const ex=document.getElementById('lanc-sel-bar');if(ex)ex.remove();if(lancSelIds.size===0)return;const wrap=document.querySelector('#pg-lancamentos .card0');if(!wrap)return;const bar=document.createElement('div');bar.id='lanc-sel-bar';bar.className='lanc-sel-bar';bar.innerHTML=`<span style="font-size:12px;color:var(--yw);font-weight:600">${lancSelIds.size} modelo${lancSelIds.size!==1?'s':''} selecionado${lancSelIds.size!==1?'s':''}</span><button class="btn by bsm" onclick="abrirLoteLanc()">&#9654; Lançar selecionados</button><button class="btn bg bsm" onclick="limparSelLanc()">Limpar seleção</button>`;wrap.appendChild(bar);}
+function toggleLancSel(id,checked){if(checked)lancSelIds.add(id);else lancSelIds.delete(id);renderSelBarLanc();}
+function limparSelLanc(){lancSelIds=new Set();renderLanc();}
+function lancCheckAll(checked){const rows=document.querySelectorAll('#tb-lanc input[type="checkbox"]');rows.forEach(chk=>{chk.checked=checked;const id=chk.getAttribute('onchange')?.match(/'([^']+)'/)?.[1];if(id){if(checked)lancSelIds.add(id);else lancSelIds.delete(id);}});renderSelBarLanc();}
+function toggleLancEv(id,btn){const el=document.getElementById(id);if(el.classList.contains('open')){el.classList.remove('open');btn.textContent='+';}else{el.classList.add('open');btn.textContent='\u2212';}}
+function abrirAddLanc(mid,nome,aLanc){lancEditId=mid;lancEditEvtId=null;document.getElementById('mla-title').textContent='Registrar Lançamento';document.getElementById('mla-sub').textContent=nome+(aLanc>0?' \u2014 '+aLanc+' pcs a lançar':'');document.getElementById('la-data').value=hoje();document.getElementById('la-qtd').value='';document.getElementById('la-obs').value='';document.getElementById('la-msg').innerHTML='';const btn=document.getElementById('la-btn');btn.disabled=false;btn.textContent='Registrar';abrirModal('mo-lanc-add');setTimeout(()=>document.getElementById('la-qtd').focus(),120);}
+function abrirEditLancEvt(evId,data,qtd,obs){lancEditEvtId=evId;lancEditId=null;document.getElementById('mla-title').textContent='Editar Lançamento';document.getElementById('mla-sub').textContent='';document.getElementById('la-data').value=data;document.getElementById('la-qtd').value=qtd;document.getElementById('la-obs').value=obs||'';document.getElementById('la-msg').innerHTML='';const btn=document.getElementById('la-btn');btn.disabled=false;btn.textContent='Salvar';abrirModal('mo-lanc-add');setTimeout(()=>document.getElementById('la-data').focus(),120);}
+async function salvarLancEvt(){const data=document.getElementById('la-data').value,qtd=parseInt(document.getElementById('la-qtd').value)||0,obs=document.getElementById('la-obs').value.trim();if(!data){document.getElementById('la-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe a data.</div>';return;}if(!qtd){document.getElementById('la-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe a quantidade.</div>';return;}const btn=document.getElementById('la-btn');btn.disabled=true;btn.textContent='Salvando...';try{if(lancEditEvtId){await db('lanc_eventos?id=eq.'+lancEditEvtId,'PATCH',{data,qtd,obs:obs||null});}else{await db('lanc_eventos','POST',{modelo_id:lancEditId,data,qtd,obs:obs||null});}await loadLancamentos();fecharModal('mo-lanc-add');}catch(e){document.getElementById('la-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';btn.disabled=false;btn.textContent=lancEditEvtId?'Salvar':'Registrar';}}
+function abrirColLanc(mid){lancEditId=mid;const m=lancMods.find(x=>x.id===mid);document.getElementById('mlc-sub').textContent=m.modelo;document.getElementById('lc-orig').value=m.colecao_original||'';document.getElementById('lc-nova').value=m.colecao_atual||m.colecao_original||'';document.getElementById('lc-msg').innerHTML='';abrirModal('mo-lanc-col');setTimeout(()=>document.getElementById('lc-nova').focus(),120);}
+async function salvarColLanc(){const nova=document.getElementById('lc-nova').value.trim();if(!nova){document.getElementById('lc-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe a coleção.</div>';return;}try{await db('lanc_modelos?id=eq.'+lancEditId,'PATCH',{colecao_atual:nova});await loadLancamentos();fecharModal('mo-lanc-col');}catch(e){document.getElementById('lc-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';}}
+function abrirDelLanc(evId,data,qtd){lancDelId=evId;document.getElementById('ld-sub').textContent='Remover lançamento de '+qtd+' pcs em '+data+'? As peças voltam para "A Lançar".';document.getElementById('ld-msg').innerHTML='';abrirModal('mo-lanc-del');}
+async function confirmarDelLanc(){try{await db('lanc_eventos?id=eq.'+lancDelId,'DELETE');await loadLancamentos();fecharModal('mo-lanc-del');}catch(e){document.getElementById('ld-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';}}
+function delModLanc(id,nome){if(!confirm('Remover "'+nome+'" dos Lançamentos?'))return;db('lanc_modelos?id=eq.'+id,'DELETE').then(()=>loadLancamentos()).catch(e=>toast('Erro: '+e.message,'err'));}
+function abrirLoteLanc(){if(!lancSelIds.size)return;const sel=lancMods.filter(m=>lancSelIds.has(m.id));document.getElementById('mll-title').textContent='Lançamento em Lote';document.getElementById('mll-sub').textContent=sel.length+' modelo'+(sel.length!==1?'s':'')+' selecionado'+(sel.length!==1?'s':'');document.getElementById('ll-data').value=hoje();document.getElementById('ll-msg').innerHTML='';const btn=document.getElementById('ll-btn');btn.disabled=false;btn.textContent='Registrar';document.getElementById('ll-lista').innerHTML=sel.map((m,i)=>{const aLanc=Math.max(0,m.qtd_total-getLancado(m));return`<div class="lote-row"><div class="lote-main"><span style="flex:1;font-size:12px;font-weight:600;color:var(--yw)">${m.modelo}</span><span style="font-size:10px;color:var(--t2);margin-right:8px">${aLanc>0?aLanc+' a lançar':''}</span><input type="number" id="ll-qtd-${i}" min="1" placeholder="Qtd" value="${aLanc||''}" style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:13px;padding:6px 8px;width:80px;outline:none;text-align:center"><button onclick="toggleLoteObs('obs-${i}')" style="background:none;border:1px solid var(--bd);color:var(--t2);width:26px;height:26px;border-radius:4px;cursor:pointer;font-size:14px;margin-left:6px;font-weight:600">+</button></div><div class="lote-obs-wrap" id="obs-${i}"><input type="text" id="ll-obs-${i}" placeholder="Observação para este modelo..." style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:12px;padding:6px 9px;width:100%;outline:none;margin-top:2px"></div></div>`;}).join('');abrirModal('mo-lanc-lote');setTimeout(()=>document.getElementById('ll-data').focus(),120);}
+function toggleLoteObs(id){const el=document.getElementById(id);el.classList.toggle('open');if(el.classList.contains('open'))el.querySelector('input').focus();}
+async function salvarLoteLanc(){const data=document.getElementById('ll-data').value;if(!data){document.getElementById('ll-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe a data.</div>';return;}const sel=lancMods.filter(m=>lancSelIds.has(m.id)),eventos=[];for(let i=0;i<sel.length;i++){const qtd=parseInt(document.getElementById('ll-qtd-'+i)?.value)||0,obs=(document.getElementById('ll-obs-'+i)?.value||'').trim();if(!qtd){document.getElementById('ll-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe a quantidade para "'+sel[i].modelo+'".</div>';return;}eventos.push({modelo_id:sel[i].id,data,qtd,obs:obs||null});}const btn=document.getElementById('ll-btn');btn.disabled=true;btn.textContent='Salvando...';try{await db('lanc_eventos','POST',eventos);await loadLancamentos();fecharModal('mo-lanc-lote');toast(eventos.length+' lançamentos registrados!');}catch(e){document.getElementById('ll-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';btn.disabled=false;btn.textContent='Registrar';}}
+async function abrirImpLanc(){lancImpList=[];lancImpListFull=[];lancImpSel=new Set();lancExistentes=new Set();document.getElementById('li-lista').innerHTML='<div class="nd"><span class="sp"></span>Buscando...</div>';document.getElementById('li-msg').innerHTML='';document.getElementById('li-btn').disabled=true;document.getElementById('li-btn2').disabled=true;if(document.getElementById('li-srch'))document.getElementById('li-srch').value='';if(document.getElementById('li-show-exist'))document.getElementById('li-show-exist').checked=false;abrirModal('mo-lanc-imp');try{const[lotesRows,acabRows,existRows]=await Promise.all([db('lotes_faccao?select=modelo,colecao,qtd_enviada&status=in.(Conclu%C3%ADdo%20%2F%20Pago,Conclu%C3%ADdo%20%2F%20Pag.%20Parcial)'),db('acabamentos?select=modelo,colecao,qtd_pecas&status=eq.Conclu%C3%ADdo%20%2F%20Pago'),db('lanc_modelos?select=modelo')]);existRows.forEach(r=>lancExistentes.add((r.modelo||'').trim()));const map={};lotesRows.forEach(r=>{const nome=(r.modelo||'').trim();if(!nome)return;if(!map[nome])map[nome]={modelo:nome,colecao:(r.colecao||'').trim(),qtd:0,fonte:'Fac\u00e7\u00e3o'};map[nome].qtd+=(r.qtd_enviada||0);});acabRows.forEach(r=>{const nome=(r.modelo||'').trim();if(!nome)return;if(!map[nome]){map[nome]={modelo:nome,colecao:(r.colecao||'').trim(),qtd:0,fonte:'Acabamento'};}else{map[nome].fonte='Fac+Acab';}map[nome].qtd_acab=(map[nome].qtd_acab||0)+(r.qtd_pecas||0);});Object.values(map).forEach(m=>{if(m.qtd_acab)m.qtd=m.qtd_acab;});const mesOrd=col=>{const MESES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];const p=(col||'').toUpperCase().split(' ');return(p[1]||'0000')+String(MESES.indexOf((p[0]||'').substring(0,3))+1).padStart(2,'0');};lancImpListFull=Object.values(map).sort((a,b)=>mesOrd(a.colecao).localeCompare(mesOrd(b.colecao))||a.modelo.localeCompare(b.modelo));lancImpList=[...lancImpListFull];if(!lancImpListFull.length){document.getElementById('li-lista').innerHTML='<div class="nd">Nenhum modelo disponível.</div>';return;}filtrarImpLanc();}catch(e){document.getElementById('li-lista').innerHTML='<div class="nd" style="color:var(--rd)">Erro: '+e.message+'</div>';}}
+function filtrarImpLanc(){const q=(document.getElementById('li-srch').value||'').toLowerCase(),mostrarExist=document.getElementById('li-show-exist')?.checked||false;lancImpList=lancImpListFull.filter(c=>{if(!mostrarExist&&lancExistentes.has(c.modelo))return false;if(q&&!c.modelo.toLowerCase().includes(q))return false;return true;});const ocultos=lancImpListFull.filter(c=>lancExistentes.has(c.modelo)).length;const lbl=document.getElementById('li-exist-label');if(lbl)lbl.textContent='Mostrar já existentes ('+ocultos+')';lancImpSel=new Set();lancImpList.forEach((c,i)=>{if(!lancExistentes.has(c.modelo))lancImpSel.add(i);});renderImpLancLista();}
+function renderImpLancLista(){const fb=f=>f==='Fac+Acab'?'<span class="chip cb" style="font-size:9px">Fac+Acab</span>':f==='Acabamento'?'<span class="chip co" style="font-size:9px">Acabamento</span>':'<span class="chip cgr" style="font-size:9px">Fac</span>';document.getElementById('li-lista').innerHTML=lancImpList.map((c,i)=>{const ex=lancExistentes.has(c.modelo);return`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px"><input type="checkbox" id="lic-${i}" ${lancImpSel.has(i)?'checked':''} ${ex?'disabled':''} onchange="toggleImpLanc(${i})" style="accent-color:var(--yw);width:14px;height:14px;flex-shrink:0;cursor:pointer"><span style="flex:1;font-weight:600;color:${ex?'var(--t3)':'var(--tx)'}">${c.modelo}</span><span style="color:var(--t2);font-size:11px;min-width:80px">${c.colecao}</span>${fb(c.fonte)}<span style="color:var(--yw);font-weight:600;min-width:55px;text-align:right">${c.qtd} pcs</span>${ex?'<span class="chip cgr" style="font-size:9px">já existe</span>':''}</div>`;}).join('');atualizarCntImpLanc();}
+function toggleImpLanc(i){lancImpSel.has(i)?lancImpSel.delete(i):lancImpSel.add(i);atualizarCntImpLanc();}
+function impLancToggle(check){const ex=new Set(lancMods.map(m=>m.modelo));lancImpSel=new Set();if(check)lancImpList.forEach((_,i)=>{if(!ex.has(lancImpList[i].modelo))lancImpSel.add(i);});lancImpList.forEach((_,i)=>{const chk=document.getElementById('lic-'+i);if(chk&&!chk.disabled)chk.checked=lancImpSel.has(i);});atualizarCntImpLanc();}
+function atualizarCntImpLanc(){const n=lancImpSel.size,label=n>0?n+' modelo'+(n!==1?'s':''):'';const btn=document.getElementById('li-btn'),btn2=document.getElementById('li-btn2');document.getElementById('li-cnt').textContent=n+' selecionado'+(n!==1?'s':'');if(btn){btn.disabled=n===0;btn.textContent=label?'Só importar ('+label+')':'Importar';}if(btn2){btn2.disabled=n===0;btn2.textContent=label?'\u2191 Importar e Lançar ('+label+')':'\u2191 Importar e Lançar';}}
+async function confirmarImpLanc(){const btn=document.getElementById('li-btn');btn.disabled=true;btn.textContent='Importando...';try{const ins=[...lancImpSel].map(i=>({modelo:lancImpList[i].modelo,colecao_original:lancImpList[i].colecao||null,colecao_atual:lancImpList[i].colecao||null,qtd_total:lancImpList[i].qtd}));await db('lanc_modelos','POST',ins);await loadLancamentos();fecharModal('mo-lanc-imp');toast('Importado!');}catch(e){document.getElementById('li-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';btn.disabled=false;btn.textContent='Tentar novamente';}}
+async function impELancar(){const btn2=document.getElementById('li-btn2');if(btn2){btn2.disabled=true;btn2.textContent='Importando...';}try{const novos=[...lancImpSel].map(i=>lancImpList[i]).filter(c=>!lancExistentes.has(c.modelo));if(novos.length){await db('lanc_modelos','POST',novos.map(c=>({modelo:c.modelo,colecao_original:c.colecao||null,colecao_atual:c.colecao||null,qtd_total:c.qtd})));}await loadLancamentos();const todos=[...lancImpSel].map(i=>lancImpList[i].modelo);lancSelIds=new Set(lancMods.filter(m=>todos.includes(m.modelo)).map(m=>m.id));fecharModal('mo-lanc-imp');abrirLoteLanc();}catch(e){document.getElementById('li-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';if(btn2){btn2.disabled=false;btn2.textContent='\u2191 Importar e Lançar';}}}
+function abrirManualLanc(){['lm-ref','lm-nome','lm-col','lm-qtd'].forEach(id=>document.getElementById(id).value='');document.getElementById('lm-msg').innerHTML='';abrirModal('mo-lanc-man');setTimeout(()=>document.getElementById('lm-nome').focus(),120);}
+function abrirRenomearLanc(mid){lancEditId=mid;const m=lancMods.find(x=>x.id===mid);if(!m)return;document.getElementById('mr-orig').textContent=m.modelo;document.getElementById('mr-novo').value=m.nome_exibicao||'';document.getElementById('mr-msg').innerHTML='';const limpar=document.getElementById('mr-limpar');if(limpar)limpar.style.display=m.nome_exibicao?'':'none';abrirModal('mo-lanc-rename');setTimeout(()=>document.getElementById('mr-novo').focus(),120);}
+async function salvarRenomearLanc(){const novo=document.getElementById('mr-novo').value.trim();if(!novo){document.getElementById('mr-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe o novo nome.</div>';return;}try{await db('lanc_modelos?id=eq.'+lancEditId,'PATCH',{nome_exibicao:novo});await loadLancamentos();fecharModal('mo-lanc-rename');toast('Nome de exibição atualizado!');}catch(e){document.getElementById('mr-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';}}
+async function limparRenomearLanc(){if(!confirm('Remover o apelido e voltar ao nome original?'))return;try{await db('lanc_modelos?id=eq.'+lancEditId,'PATCH',{nome_exibicao:null});await loadLancamentos();fecharModal('mo-lanc-rename');toast('Apelido removido.');}catch(e){document.getElementById('mr-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+e.message+'</div>';}}
+async function salvarManualLanc(){const ref=document.getElementById('lm-ref').value.trim(),nome=document.getElementById('lm-nome').value.trim(),col=document.getElementById('lm-col').value.trim(),qtd=parseInt(document.getElementById('lm-qtd').value)||0;if(!nome){document.getElementById('lm-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe o nome.</div>';return;}if(!col){document.getElementById('lm-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe a coleção.</div>';return;}if(!qtd){document.getElementById('lm-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">Informe a quantidade.</div>';return;}try{await db('lanc_modelos','POST',{ref:ref||null,modelo:nome,colecao_original:col,colecao_atual:col,qtd_total:qtd});await loadLancamentos();fecharModal('mo-lanc-man');toast('Modelo adicionado!');}catch(e){const msg=e.message.includes('unique')?'Modelo já cadastrado.':e.message;document.getElementById('lm-msg').innerHTML='<div style="color:var(--rd);font-size:11px;margin-top:6px">'+msg+'</div>';}}
+
+// ===== KANBAN =====
+let kbRefreshTimer=null;
+async function loadKanban(){
+  const el=document.getElementById('kb-board');
+  if(el)el.innerHTML='<div style="color:var(--t2);font-size:13px;padding:20px;text-align:center"><span class="sp"></span> Carregando...</div>';
+  const upd=document.getElementById('kb-upd');
+  if(upd)upd.textContent='Atualizado: '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(kbRefreshTimer)clearInterval(kbRefreshTimer);
+  kbRefreshTimer=setInterval(()=>{if(document.getElementById('pg-kanban')&&document.getElementById('pg-kanban').style.display!=='none')loadKanban();},300000);
+  try{
+    const[cortes,lotes,acabamentos]=await Promise.all([
+      db('cortes?select=*'),
+      db('lotes_faccao?select=*'),
+      db('acabamentos?select=*')
+    ]);
+    const cols=[
+      {id:'cortador',label:'No Cortador',cls:'kb-col-cortador',items:[]},
+      {id:'agfac',label:'Ag. Facção',cls:'kb-col-agfac',items:[]},
+      {id:'emprod',label:'Em Produção',cls:'kb-col-emprod',items:[]},
+      {id:'conserto',label:'Em Conserto',cls:'kb-col-conserto',items:[]},
+      {id:'acabamento',label:'Em Acabamento',cls:'kb-col-acabamento',items:[]},
+    ];
+    // helper: sort by urgency — overdue first, then soonest deadline; items with no date go last
+    const sortByUrgency=(arr)=>arr.sort((a,b)=>{
+      const getPrev=x=>x.prazo_dias&&x.data_envio?new Date(x.data_envio).setDate(new Date(x.data_envio).getDate()+parseInt(x.prazo_dias)):null;
+      const pa=getPrev(a),pb=getPrev(b);
+      if(pa&&pb)return pa-pb;
+      if(pa)return -1;
+      if(pb)return 1;
+      return 0;
+    });
+    cortes.filter(c=>c.status==='Aguardando Retorno')
+      .sort((a,b)=>(a.data_corte||'').localeCompare(b.data_corte||''))  // mais antigo primeiro
+      .forEach(c=>{
+        const dtCorte=c.data_corte?new Date(c.data_corte):null;
+        const dias=dtCorte?Math.floor((new Date()-dtCorte)/864e5):null;
+        cols[0].items.push({modelo:c.modelo||'—',qtd:c.qtd_cortada||c.qtd_pretendida||0,responsavel:c.cortador||'—',label_responsavel:'Cortador',dias:dias,dataPrev:null,prazo_dias:null,data_envio:c.data_corte||null,status:c.status,colecao:c.colecao||''});
+      });
+    lotes.filter(l=>l.status==='Aguardando Facção').forEach(l=>{
+      const dtEnv=l.data_envio?new Date(l.data_envio):null;
+      const dias=dtEnv?Math.floor((new Date()-dtEnv)/864e5):null;
+      cols[1].items.push({modelo:l.modelo||'—',qtd:l.qtd_enviada||0,responsavel:l.faccao||'—',label_responsavel:'Facção',dias:dias,dataPrev:dataPrevRetorno(l.data_envio,l.prazo_dias),prazo_dias:l.prazo_dias,data_envio:l.data_envio,status:l.status,colecao:l.colecao||''});
+    });
+    sortByUrgency(cols[1].items);
+    lotes.filter(l=>l.status==='Em Produção').forEach(l=>{
+      const dtEnv=l.data_envio?new Date(l.data_envio):null;
+      const dias=dtEnv?Math.floor((new Date()-dtEnv)/864e5):null;
+      cols[2].items.push({modelo:l.modelo||'—',qtd:l.qtd_enviada||0,responsavel:l.faccao||'—',label_responsavel:'Facção',dias:dias,dataPrev:dataPrevRetorno(l.data_envio,l.prazo_dias),prazo_dias:l.prazo_dias,data_envio:l.data_envio,status:l.status,colecao:l.colecao||''});
+    });
+    sortByUrgency(cols[2].items);
+    lotes.filter(l=>l.status==='Ret. Conserto / Ag. Pagamento'||l.status==='Ret. Conserto / Pag. Parcial').forEach(l=>{
+      const dtEnv=l.data_envio?new Date(l.data_envio):null;
+      const dias=dtEnv?Math.floor((new Date()-dtEnv)/864e5):null;
+      cols[3].items.push({modelo:l.modelo||'—',qtd:l.qtd_enviada||0,responsavel:l.faccao||'—',label_responsavel:'Facção',dias:dias,dataPrev:null,prazo_dias:null,data_envio:null,status:l.status,colecao:l.colecao||''});
+    });
+    // Em Conserto: por tempo na etapa (mais tempo = mais urgente)
+    cols[3].items.sort((a,b)=>(b.dias||0)-(a.dias||0));
+    acabamentos.filter(a=>a.status==='Em Acabamento'||a.status==='Aguardando Acabamento').forEach(a=>{
+      const dtEnv=a.data_envio?new Date(a.data_envio):null;
+      const dias=dtEnv?Math.floor((new Date()-dtEnv)/864e5):null;
+      cols[4].items.push({modelo:a.modelo||'—',qtd:a.qtd_pecas||0,responsavel:a.acabador||'—',label_responsavel:'Acabador',dias:dias,dataPrev:dataPrevRetorno(a.data_envio,a.prazo_dias),prazo_dias:a.prazo_dias,data_envio:a.data_envio,status:a.status,colecao:a.colecao||''});
+    });
+    sortByUrgency(cols[4].items);
+    if(!el)return;
+    el.innerHTML=cols.map(col=>{
+      const cards=col.items.map(item=>{
+        let badge='';
+        if(item.prazo_dias&&item.data_envio){
+          const prev=new Date(item.data_envio);prev.setDate(prev.getDate()+parseInt(item.prazo_dias));
+          const diff=Math.ceil((prev-new Date())/864e5);
+          if(diff<0)badge='<span class="kb-badge-atrasado">ATRASADO '+Math.abs(diff)+' dias</span>';
+          else if(diff===0)badge='<span class="kb-badge-hoje">Vence hoje</span>';
+          else badge='<span class="kb-badge-prazo">No prazo · '+diff+'d</span>';
+        }
+        const diasText=item.dias!=null?item.dias+'d na etapa':'—';
+        return'<div class="kb-card"><div class="kb-card-modelo">'+item.modelo+(item.colecao?'<span style="font-size:10px;color:var(--t2);font-weight:400;margin-left:6px">'+item.colecao+'</span>':'')+'</div><div class="kb-card-row"><span>Quantidade</span><span>'+item.qtd+' pcs</span></div><div class="kb-card-row"><span>'+item.label_responsavel+'</span><span>'+item.responsavel+'</span></div><div class="kb-card-row"><span>Tempo na etapa</span><span>'+diasText+'</span></div>'+(item.dataPrev&&item.dataPrev!=='—'?'<div class="kb-card-row"><span>Previsão</span><span>'+item.dataPrev+'</span></div>':'')+badge+'</div>';
+      }).join('');
+      return'<div class="kb-col '+col.cls+'"><div class="kb-col-hd">'+col.label+'<span class="kb-cnt">'+col.items.length+'</span></div><div class="kb-col-body">'+(cards||'<div class="kb-empty">Nenhum item</div>')+'</div></div>';
+    }).join('');
+  }catch(e){
+    if(el)el.innerHTML='<div style="color:var(--rd);font-size:13px;padding:20px">Erro ao carregar Kanban: '+e.message+'</div>';
+  }
+}
+
+// INIT — não carrega nada, espera login
+
+// ===== MENU LATERAL: lembra aberto/recolhido =====
+function toggleMenu(){const m=document.body.classList.toggle('menu-mini');try{localStorage.setItem('lv_menu',m?'mini':'aberto')}catch(e){}}
+try{if(localStorage.getItem('lv_menu')==='mini')document.body.classList.add('menu-mini')}catch(e){}
+</script>
+</body>
+</html>
