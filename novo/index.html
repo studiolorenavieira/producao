@@ -181,6 +181,42 @@ body.menu-mini .side-top{justify-content:center}
 td,.num{font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--yw);outline-offset:2px}
 @media(max-width:640px){.side{display:none}.ct{margin-left:0;padding:16px}.mn{display:flex;position:sticky;top:0;z-index:90;background:#141416;border-bottom:1px solid var(--bd)}.mn .nb svg{display:none}}
+.refchip{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:500;color:#E3C566;background:rgba(212,178,76,.10);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.pl-nome{font-size:15px;font-weight:500;color:#FFFFFF;margin:8px 0 4px;cursor:pointer}
+.pl-meta{font-size:12px;color:var(--t3)}
+.pl-meta.parada{color:var(--yw)}
+.pl-top{display:flex;align-items:center;gap:8px}
+.pl-rod{margin-left:auto;font-size:11px;color:var(--t3);display:flex;align-items:center;gap:6px}
+.pl-dot{width:8px;height:8px;border-radius:4px;background:var(--gn)}
+.pl-dot.parada{background:var(--yw)}.pl-dot.fim{background:#52525B}
+.pl-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pl-view{display:flex;gap:2px;background:var(--s2);border-radius:8px;padding:3px}
+.pl-view button{height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--t2);font-family:inherit;font-size:13px;cursor:pointer}
+.pl-view button.on{background:var(--s1);color:var(--tx)}
+.pl-linha{display:grid;grid-template-columns:96px minmax(140px,220px) minmax(0,1fr) 64px 56px 140px;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd);cursor:pointer}
+.pl-linha:hover{background:rgba(255,255,255,.02)}
+.pl-linha.hd{cursor:default;font-size:12px;color:var(--t2);background:none}
+.pl-segs{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.pl-seg{height:20px;border-radius:4px;font-family:var(--mono);font-size:11px;display:flex;align-items:center;padding:0 6px;white-space:nowrap;box-sizing:border-box}
+.pl-seg.p{background:var(--yw);color:#111113}
+.pl-seg.r{background:var(--s3);color:var(--t2)}
+.pl-seg.atual{background:transparent;border:1.5px dashed var(--yw);color:var(--yw)}
+.pl-seg.r.atual{border-color:var(--t2);color:var(--t2)}
+.pl-ev{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.pl-ev:last-child{border-bottom:0}
+.pl-ev input[type=date]{background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);height:30px;padding:0 6px;font-family:inherit}
+.cs-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cs-num{font-family:var(--mono);font-size:12px;font-weight:500;color:#E3C566;background:rgba(212,178,76,.10);border-radius:6px;padding:2px 8px;min-width:44px;text-align:center}
+.cs-info{flex:1;min-width:220px}
+.cs-info b{font-size:15px;font-weight:500;color:#fff}
+.cs-info .cs-x{color:var(--t3);font-size:12px;margin-top:4px}
+.cs-acts{display:flex;gap:6px;flex-wrap:wrap}
+.cs-sec{margin-bottom:24px}
+.cs-sec h3{font-size:13px;font-weight:500;color:var(--t2);margin:0 0 10px}
+.cs-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cs-chips button{border:1px solid var(--bd);background:var(--s2);color:var(--t2);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.cs-chips button:hover{color:var(--tx)}
+.bwa{background:rgba(107,163,131,.14);color:var(--gn);border:1px solid rgba(107,163,131,.3)}
 </style>
 </head>
 <body>
@@ -205,12 +241,12 @@ td,.num{font-variant-numeric:tabular-nums}
 <aside class="side" id="side">
   <div class="side-top"><div class="brand">Lorena Vieira <span>· produção</span></div><button class="side-tg" onclick="toggleMenu()" aria-label="Recolher ou abrir menu" title="Recolher ou abrir menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"/></svg></button></div>
   <div class="side-g">Produção</div>
-  <nav class="side-nav"><button class="nb active" onclick="P('dash')" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Dashboard</span></button><button class="nb" onclick="P('cortes')" title="Cortes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span>Cortes</span></button><button class="nb" onclick="P('faccoes')" title="Facções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V8l6 4V8l6 4V4h8v16zM17 16h1M12 16h1M7 16h1"/></svg><span>Facções</span></button><button class="nb" onclick="P('acabamentos')" title="Acabamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Acabamento</span></button><button class="nb" onclick="P('kanban')" title="Kanban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18"/></svg><span>Kanban</span></button></nav>
+  <nav class="side-nav"><button class="nb active" onclick="P('dash')" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Dashboard</span></button><button class="nb" onclick="P('pilotos')" title="Pilotos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg><span>Pilotos</span></button><button class="nb" onclick="P('cortes')" title="Cortes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span>Cortes</span></button><button class="nb" onclick="P('faccoes')" title="Facções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V8l6 4V8l6 4V4h8v16zM17 16h1M12 16h1M7 16h1"/></svg><span>Facções</span></button><button class="nb" onclick="P('acabamentos')" title="Acabamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Acabamento</span></button><button class="nb" onclick="P('kanban')" title="Kanban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18"/></svg><span>Kanban</span></button></nav>
   <div class="side-g">Gestão</div>
-  <nav class="side-nav"><button class="nb" onclick="P('pagamentos')" title="Pagamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20"/></svg><span>Pagamentos</span></button><button class="nb" onclick="P('relatorios')" title="Relatórios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg><span>Relatórios</span></button><button class="nb" onclick="P('lancamentos')" title="Lançamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span>Lançamentos</span></button></nav>
+  <nav class="side-nav"><button class="nb" onclick="P('pagamentos')" title="Pagamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20"/></svg><span>Pagamentos</span></button><button class="nb" onclick="P('relatorios')" title="Relatórios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg><span>Relatórios</span></button><button class="nb" onclick="P('lancamentos')" title="Lançamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span>Lançamentos</span></button><button class="nb" onclick="P('consertos')" title="Consertos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Consertos</span></button></nav>
   <div class="side-foot"><span class="user-email" id="user-email"></span><button class="nb" onclick="fazerLogout()" title="Sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Sair</span></button></div>
 </aside>
-<div class="mn"><button class="nb active" onclick="P('dash')" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Dashboard</span></button><button class="nb" onclick="P('cortes')" title="Cortes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span>Cortes</span></button><button class="nb" onclick="P('faccoes')" title="Facções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V8l6 4V8l6 4V4h8v16zM17 16h1M12 16h1M7 16h1"/></svg><span>Facções</span></button><button class="nb" onclick="P('acabamentos')" title="Acabamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Acabamento</span></button><button class="nb" onclick="P('kanban')" title="Kanban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18"/></svg><span>Kanban</span></button><button class="nb" onclick="P('pagamentos')" title="Pagamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20"/></svg><span>Pagamentos</span></button><button class="nb" onclick="P('relatorios')" title="Relatórios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg><span>Relatórios</span></button><button class="nb" onclick="P('lancamentos')" title="Lançamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span>Lançamentos</span></button><button class="nb" onclick="fazerLogout()">Sair</button></div>
+<div class="mn"><button class="nb active" onclick="P('dash')" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Dashboard</span></button><button class="nb" onclick="P('pilotos')" title="Pilotos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg><span>Pilotos</span></button><button class="nb" onclick="P('cortes')" title="Cortes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span>Cortes</span></button><button class="nb" onclick="P('faccoes')" title="Facções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V8l6 4V8l6 4V4h8v16zM17 16h1M12 16h1M7 16h1"/></svg><span>Facções</span></button><button class="nb" onclick="P('acabamentos')" title="Acabamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Acabamento</span></button><button class="nb" onclick="P('kanban')" title="Kanban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18"/></svg><span>Kanban</span></button><button class="nb" onclick="P('pagamentos')" title="Pagamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 10h20"/></svg><span>Pagamentos</span></button><button class="nb" onclick="P('relatorios')" title="Relatórios"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/></svg><span>Relatórios</span></button><button class="nb" onclick="P('lancamentos')" title="Lançamentos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM16 3v4M8 3v4M3 10h18"/></svg><span>Lançamentos</span></button><button class="nb" onclick="P('consertos')" title="Consertos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Consertos</span></button><button class="nb" onclick="fazerLogout()">Sair</button></div>
 <div class="ct">
 
 <!-- DASHBOARD -->
@@ -448,6 +484,52 @@ td,.num{font-variant-numeric:tabular-nums}
   </table></div></div>
 </div>
 
+<div id="pg-pilotos" style="display:none">
+  <div class="sh">
+    <div><div class="st">Pilotos</div><div class="ss" id="pl-sub">Da modelista à aprovação</div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="pl-view"><button id="pl-v-quadro" class="on" onclick="PL.vista('quadro')">Quadro</button><button id="pl-v-linha" onclick="PL.vista('linha')">Linha do tempo</button></div>
+      <div class="flt" style="margin:0"><select id="pl-per" onchange="PL.render()"><option value="">Todo o período</option></select></div>
+      <button class="btn by" onclick="PL.novo()">+ Novo modelo</button>
+    </div>
+  </div>
+  <div class="stats" id="pl-stats"></div>
+  <div id="pl-quadro" class="kb-board"></div>
+  <div id="pl-linha" class="card0" style="display:none;overflow-x:auto"></div>
+</div>
+<div id="pg-consertos" style="display:none">
+  <div class="sh">
+    <div><div class="st">Consertos da loja</div><div class="ss">Mesmos dados do sistema de consertos da loja — o que é lançado lá aparece aqui, e vice-versa</div></div>
+    <button class="btn by" onclick="CS.novo()">+ Novo conserto</button>
+  </div>
+  <div class="tabs" style="max-width:420px">
+    <button class="tab active" id="cs-t-painel" onclick="CS.aba('painel')">Painel</button>
+    <button class="tab" id="cs-t-todos" onclick="CS.aba('todos')">Todos</button>
+    <button class="tab" id="cs-t-pag" onclick="CS.aba('pag')">Pagamentos</button>
+  </div>
+  <div id="cs-p-painel">
+    <div class="stats">
+      <div class="stat"><div class="sl">Prontos esperando a cliente</div><div class="sv" id="cs-k-pronto" style="color:var(--gn)">—</div></div>
+      <div class="stat"><div class="sl">Atrasados</div><div class="sv" id="cs-k-atraso" style="color:var(--rd)">—</div></div>
+      <div class="stat"><div class="sl">Em andamento</div><div class="sv" id="cs-k-and">—</div></div>
+      <div class="stat"><div class="sl">Recebidos no mês</div><div class="sv" id="cs-k-mes">—</div></div>
+    </div>
+    <div class="cs-sec"><h3>Prontos — avisar e devolver</h3><div id="cs-l-pronto"></div></div>
+    <div class="cs-sec"><h3>Atrasados</h3><div id="cs-l-atraso"></div></div>
+    <div class="cs-sec"><h3>Em andamento</h3><div id="cs-l-and"></div></div>
+  </div>
+  <div id="cs-p-todos" style="display:none">
+    <div class="flt"><input type="search" id="cs-busca" placeholder="Buscar por cliente, telefone, peça ou nº" style="flex:1;min-width:220px;text-transform:none" oninput="CS.renderTodos()">
+      <select id="cs-f-etapa" onchange="CS.renderTodos()"><option value="">Todas as etapas</option><option value="recebido">Recebido</option><option value="no_conserto">No conserto</option><option value="pronto">Pronto</option><option value="devolvido">Devolvido</option><option value="cancelado">Cancelado</option></select></div>
+    <div id="cs-l-todos"></div>
+  </div>
+  <div id="cs-p-pag" style="display:none">
+    <div class="ss" style="margin:0 0 16px">Só aparecem aqui os consertos marcados com custo (feitos por costureira paga).</div>
+    <div class="cs-sec"><h3>A pagar</h3><div id="cs-l-apagar"></div></div>
+    <div class="cs-sec"><h3>Pagos (últimos 50)</h3><div id="cs-l-pagos"></div></div>
+    <div class="cs-sec"><h3 style="display:flex;align-items:center;justify-content:space-between">Costureiras <button class="btn bg bsm" onclick="CS.costureira()">+ Costureira</button></h3><div id="cs-l-cost"></div></div>
+  </div>
+</div>
 <!-- KANBAN -->
 <div id="pg-kanban" style="display:none">
   <div class="sh">
@@ -698,6 +780,72 @@ td,.num{font-variant-numeric:tabular-nums}
 <div class="mo" id="mo-lanc-del"><div class="md" style="max-width:420px"><div class="md-t" style="color:var(--rd)">Remover Lançamento</div><div style="font-size:12px;color:var(--t2);margin-bottom:12px" id="ld-sub"></div><div id="ld-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-del')">Cancelar</button><button class="btn br" onclick="confirmarDelLanc()">Remover</button></div></div></div>
 <div class="mo" id="mo-lanc-rename"><div class="md" style="max-width:420px"><div class="md-t">Renomear Modelo</div><div style="font-size:11px;color:var(--t2);margin-bottom:4px">Nome original (mantido nos vínculos internos):</div><div style="font-size:12px;color:var(--t3);margin-bottom:14px;font-style:italic" id="mr-orig"></div><div class="fg"><div class="fi" style="grid-column:1/-1"><label>Novo nome de exibição *</label><input type="text" id="mr-novo" placeholder="Ex: REF 3551 - MACACAO JULY" oninput="this.value=this.value.toUpperCase()"></div></div><div id="mr-msg"></div><div class="md-f"><button class="btn br bsm" id="mr-limpar" onclick="limparRenomearLanc()">✕ Remover apelido</button><button class="btn bg" onclick="fecharModal('mo-lanc-rename')">Cancelar</button><button class="btn by" onclick="salvarRenomearLanc()">Salvar</button></div></div></div>
 <div class="mo" id="mo-lanc-lote"><div class="md" style="max-width:560px"><div class="md-t" id="mll-title">Lançamento em Lote</div><div style="font-size:11px;color:var(--t2);margin-bottom:14px" id="mll-sub"></div><div class="fi" style="margin-bottom:14px"><label>Data do Lançamento * <span style="color:var(--t3);font-weight:400">(aplicada a todos)</span></label><input type="date" id="ll-data"></div><div style="font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:8px">Quantidade por modelo</div><div id="ll-lista" style="max-height:340px;overflow-y:auto;border:1px solid var(--bd);border-radius:6px;padding:0 12px"></div><div id="ll-msg"></div><div class="md-f"><button class="btn bg" onclick="fecharModal('mo-lanc-lote')">Cancelar</button><button class="btn by" id="ll-btn" onclick="salvarLoteLanc()">Registrar</button></div></div></div>
+<div class="mo" id="mo-pl-novo"><div class="md">
+  <div class="md-t" id="pl-n-tit">Novo modelo</div>
+  <input type="hidden" id="pl-n-id">
+  <div class="fg">
+    <div class="fi"><label>Referência *</label><input type="text" id="pl-n-ref" inputmode="numeric" placeholder="3745"></div>
+    <div class="fi"><label>Nome do modelo *</label><input type="text" id="pl-n-nome" placeholder="VESTIDO LUNA"></div>
+    <div class="fi"><label>Tipo de peça</label><input type="text" id="pl-n-tipo" placeholder="VESTIDO"></div>
+    <div class="fi"><label>Coleção</label><input type="text" id="pl-n-col" placeholder="JANEIRO 2027"></div>
+    <div class="fi"><label>Modelista</label><input type="text" id="pl-n-modelista"></div>
+    <div class="fi"><label>Pilotista</label><input type="text" id="pl-n-pilotista"></div>
+    <div class="fi" id="pl-n-data-w"><label>Modelista entregou em *</label><input type="date" id="pl-n-data"></div>
+  </div>
+  <div class="fi" style="margin-top:12px"><label>Observações</label><textarea id="pl-n-obs"></textarea></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-pl-novo')">Cancelar</button><button class="btn by" id="pl-n-btn" onclick="PL.salvarNovo()">Salvar</button></div>
+</div></div>
+<div class="mo" id="mo-pl-acao"><div class="md" style="max-width:440px">
+  <div class="md-t" id="pl-a-tit"></div>
+  <div class="ss" id="pl-a-mod" style="margin:-10px 0 16px"></div>
+  <div class="fi"><label>Data *</label><input type="date" id="pl-a-data"></div>
+  <div class="fi" style="margin-top:12px"><label id="pl-a-obs-l">Observação</label><textarea id="pl-a-obs"></textarea></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-pl-acao')">Cancelar</button><button class="btn by" id="pl-a-btn" onclick="PL.confirmar()">Confirmar</button></div>
+</div></div>
+<div class="mo" id="mo-pl-det"><div class="md">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><span class="refchip" id="pl-d-ref"></span><span class="ss" id="pl-d-st" style="margin:0"></span></div>
+  <div class="md-t" id="pl-d-nome" style="margin-bottom:6px"></div>
+  <div class="ss" id="pl-d-info" style="margin:0 0 16px"></div>
+  <div class="stats" id="pl-d-tempos" style="margin-bottom:16px"></div>
+  <div style="font-size:13px;font-weight:500;margin-bottom:6px">Histórico <span class="ss" style="display:inline">· corrija a data se foi lançada atrasada</span></div>
+  <div id="pl-d-ev"></div>
+  <div class="md-f" style="justify-content:space-between;flex-wrap:wrap">
+    <div style="display:flex;gap:8px"><button class="btn br bsm" onclick="PL.excluir()">Excluir modelo</button><button class="btn bg bsm" id="pl-d-desf" onclick="PL.desfazer()">Desfazer último passo</button></div>
+    <div style="display:flex;gap:8px"><button class="btn bg" onclick="PL.editar()">Editar dados</button><button class="btn by" onclick="fecharModal('mo-pl-det')">Fechar</button></div>
+  </div>
+</div></div>
+<div class="mo" id="mo-cs"><div class="md">
+  <div class="md-t" id="cs-m-tit">Novo conserto</div><input type="hidden" id="cs-m-id">
+  <div class="fg">
+    <div class="fi"><label>Cliente *</label><input id="cs-m-cliente" autocomplete="off"></div>
+    <div class="fi"><label>Telefone (WhatsApp)</label><input id="cs-m-tel" inputmode="tel" placeholder="62 99999-9999"></div>
+  </div>
+  <div class="fi" style="margin-top:12px"><label>Peça *</label><input id="cs-m-peca" placeholder="Ex.: Calça Monique preta 38"></div>
+  <div class="fi" style="margin-top:12px"><label>O que fazer *</label><textarea id="cs-m-serv" placeholder="Ex.: barra 2 cm"></textarea><div class="cs-chips" id="cs-m-chips"></div></div>
+  <div class="fg" style="margin-top:12px">
+    <div class="fi"><label>Entrada</label><input type="date" id="cs-m-ent"></div>
+    <div class="fi"><label>Prazo para devolver *</label><input type="date" id="cs-m-prazo"></div>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;margin:14px 0 10px;font-size:13px"><input type="checkbox" id="cs-m-custo" onchange="document.getElementById('cs-m-custo-w').style.display=this.checked?'':'none'"> Teve custo (costureira paga)</label>
+  <div class="fg" id="cs-m-custo-w" style="display:none">
+    <div class="fi"><label>Costureira</label><select id="cs-m-cost"></select></div>
+    <div class="fi"><label>Valor (R$)</label><input id="cs-m-valor" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="fi" style="margin-top:12px"><label>Observações</label><input id="cs-m-obs"></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-cs')">Cancelar</button><button class="btn by" id="cs-m-btn" onclick="CS.salvar()">Salvar</button></div>
+</div></div>
+<div class="mo" id="mo-cs-pag"><div class="md" style="max-width:440px">
+  <div class="md-t">Registrar pagamento</div><div class="ss" id="cs-p-res" style="margin:-10px 0 16px"></div>
+  <div class="fg"><div class="fi"><label>Data</label><input type="date" id="cs-p-data"></div>
+    <div class="fi"><label>Forma</label><select id="cs-p-forma"><option value="pix">PIX</option><option value="dinheiro">Dinheiro</option><option value="transferencia">Transferência</option></select></div></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-cs-pag')">Cancelar</button><button class="btn by" onclick="CS.confirmarPag()">Confirmar</button></div>
+</div></div>
+<div class="mo" id="mo-cs-cost"><div class="md" style="max-width:440px">
+  <div class="md-t">Costureira</div><input type="hidden" id="cs-c-id">
+  <div class="fi"><label>Nome *</label><input id="cs-c-nome"></div>
+  <div class="fg" style="margin-top:12px"><div class="fi"><label>Telefone</label><input id="cs-c-tel"></div><div class="fi"><label>Chave PIX</label><input id="cs-c-pix"></div></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-cs-cost')">Cancelar</button><button class="btn by" onclick="CS.salvarCost()">Salvar</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -731,7 +879,7 @@ function P(page){
   document.querySelectorAll('[id^="pg-"]').forEach(e=>e.style.display='none');
   document.getElementById('pg-'+page).style.display='block';
   document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes("'"+page+"'")));
-  const map={dash:loadDash,cortes:loadCortes,faccoes:loadFaccoes,acabamentos:loadAcabamentos,pagamentos:loadPagamentos,relatorios:loadRel,lancamentos:loadLancamentos,kanban:loadKanban};
+  const map={dash:loadDash,cortes:loadCortes,faccoes:loadFaccoes,acabamentos:loadAcabamentos,pagamentos:loadPagamentos,relatorios:loadRel,lancamentos:loadLancamentos,kanban:loadKanban,pilotos:()=>PL.carregar(),consertos:()=>CS.carregar()};
   map[page]?.();
 }
 
@@ -2430,6 +2578,293 @@ async function loadKanban(){
 // ===== MENU LATERAL: lembra aberto/recolhido =====
 function toggleMenu(){const m=document.body.classList.toggle('menu-mini');try{localStorage.setItem('lv_menu',m?'mini':'aberto')}catch(e){}}
 try{if(localStorage.getItem('lv_menu')==='mini')document.body.classList.add('menu-mini')}catch(e){}
+// ===== PILOTOS =====
+const PL=(()=>{
+  const LIMITE_PARADA=5; // dias na mesma etapa para acender o alerta
+  const ROT={pilotista:'Na pilotista',prova:'Em prova',aprovado:'Aprovado',reprovado:'Reprovado'};
+  const hojeL=()=>new Date().toLocaleDateString('sv-SE');
+  const dias=(a,b)=>Math.max(0,Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5));
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fDc=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
+  const n1=v=>v==null?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  let MODS=[],EVS={},vis='quadro',acaoAtual=null,detId=null;
+
+  async function carregar(){
+    try{
+      const[m,e]=await Promise.all([db('pilotos?select=*&order=created_at.desc'),db('piloto_eventos?select=*&order=data.asc,created_at.asc')]);
+      MODS=m;EVS={};e.forEach(x=>(EVS[x.piloto_id]||=[]).push(x));
+      periodos();render();
+    }catch(err){toast('Erro ao carregar pilotos: '+err.message,'err');}
+  }
+  function periodos(){
+    const sel=document.getElementById('pl-per'),atual=sel.value;
+    const meses=[...new Set(MODS.filter(m=>m.data_fim).map(m=>m.data_fim.slice(0,7)))].sort().reverse();
+    sel.innerHTML='<option value="">Todo o período</option>'+meses.map(m=>`<option value="${m}">Finalizados em ${new Date(m+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`).join('');
+    sel.value=meses.includes(atual)?atual:'';
+  }
+  // Intervalos de cada etapa, a partir do histórico
+  function intervalos(m){
+    const ev=EVS[m.id]||[],out=[];
+    for(let i=0;i<ev.length;i++){
+      const e=ev[i],prox=ev[i+1];
+      if(e.tipo==='entrega'||e.tipo==='ajuste')out.push({etapa:'p',rod:e.rodada,ini:e.data,fim:prox?prox.data:null});
+      else if(e.tipo==='prova')out.push({etapa:'r',rod:e.rodada,ini:e.data,fim:prox?prox.data:null,res:prox?prox.tipo:null});
+    }
+    return out.map(x=>({...x,d:dias(x.ini,x.fim||hojeL()),atual:!x.fim&&['pilotista','prova'].includes(m.status)}));
+  }
+  const inicioEtapa=m=>{const ev=EVS[m.id]||[];return ev.length?ev[ev.length-1].data:m.data_entrega;};
+  const parada=m=>['pilotista','prova'].includes(m.status)&&dias(inicioEtapa(m),hojeL())>=LIMITE_PARADA;
+  const fimOk=m=>{const p=document.getElementById('pl-per').value;return !p||(m.data_fim||'').startsWith(p);};
+
+  function render(){
+    const ativos=MODS.filter(m=>['pilotista','prova'].includes(m.status));
+    const fins=MODS.filter(m=>['aprovado','reprovado'].includes(m.status)&&fimOk(m));
+    const aprov=fins.filter(m=>m.status==='aprovado');
+    const ints=MODS.filter(m=>fimOk(m)||!m.data_fim).flatMap(intervalos).filter(x=>x.fim);
+    const med=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+    const st=[
+      ['Em andamento',ativos.length,`${ativos.filter(m=>m.status==='pilotista').length} na pilotista · ${ativos.filter(m=>m.status==='prova').length} em prova`,'var(--tx)'],
+      ['Aprovados de primeira',pct(aprov.filter(m=>m.rodada===1).length,fins.length),`${aprov.filter(m=>m.rodada===1).length} de ${fins.length} finalizados`,'var(--yw)'],
+      ['Precisaram de ajuste',pct(fins.filter(m=>m.rodada>1).length,fins.length),`média de ${n1(med(fins.map(m=>m.rodada)))} rodada(s)`,'var(--tx)'],
+      ['Reprovados',pct(fins.length-aprov.length,fins.length),`${fins.length-aprov.length} de ${fins.length}`,'var(--tx)'],
+      ['Tempo até aprovar',aprov.length?n1(med(aprov.map(m=>dias(m.data_entrega,m.data_fim))))+' dias':'—','da entrega da modelista','var(--tx)'],
+      ['Na pilotista, por rodada',ints.some(x=>x.etapa==='p')?n1(med(ints.filter(x=>x.etapa==='p').map(x=>x.d)))+' dias':'—',`esperando prova: ${ints.some(x=>x.etapa==='r')?n1(med(ints.filter(x=>x.etapa==='r').map(x=>x.d)))+' dias':'—'}`,'var(--tx)'],
+    ];
+    document.getElementById('pl-stats').innerHTML=st.map(s=>`<div class="stat"><div class="sl">${s[0]}</div><div class="sv" style="color:${s[3]}">${s[1]}</div><div class="ss">${s[2]}</div></div>`).join('');
+    document.getElementById('pl-sub').textContent=`${ativos.length} em andamento · alerta após ${LIMITE_PARADA} dias parada`;
+    vis==='quadro'?quadro(ativos,fins):linha(ativos,fins);
+  }
+  function card(m){
+    const fim=!['pilotista','prova'].includes(m.status),pr=parada(m);
+    let meta;
+    if(m.status==='pilotista'){const d=dias(inicioEtapa(m),hojeL());meta=`${pr?'parada ':''}há ${d} dia${d===1?'':'s'} na pilotista`;}
+    else if(m.status==='prova'){const d=dias(inicioEtapa(m),hojeL());meta=`aguardando prova há ${d} dia${d===1?'':'s'}`;}
+    else meta=`${dias(m.data_entrega,m.data_fim)} dias no total · ${fDc(m.data_fim)}`;
+    const ult=(EVS[m.id]||[]).slice(-1)[0];
+    if(m.status==='pilotista'&&ult?.tipo==='ajuste'&&ult.obs)meta+=` · ajuste: ${esc(ult.obs)}`;
+    let acts='';
+    if(m.status==='pilotista')acts=`<button class="btn bg bsm" onclick="PL.acao('${m.id}','prova')">Enviar para prova</button>`;
+    if(m.status==='prova')acts=`<button class="btn bgr bsm" onclick="PL.acao('${m.id}','aprovado')">Aprovar</button><button class="btn bor bsm" onclick="PL.acao('${m.id}','ajuste')">Ajuste</button><button class="btn br bsm" onclick="PL.acao('${m.id}','reprovado')">Reprovar</button>`;
+    return`<div class="kb-card"><div class="pl-top"><span class="refchip">REF ${esc(m.ref)}</span><span class="pl-rod"><span class="pl-dot ${fim?'fim':pr?'parada':''}"></span>${fim?m.rodada+(m.rodada>1?' rodadas':' rodada'):m.rodada+'ª rodada'}</span></div>
+      <div class="pl-nome" onclick="PL.det('${m.id}')">${esc(m.nome)}</div><div class="pl-meta ${pr?'parada':''}">${meta}</div>${acts?`<div class="pl-acts">${acts}</div>`:''}</div>`;
+  }
+  function quadro(ativos,fins){
+    const cols=[['Na pilotista',ativos.filter(m=>m.status==='pilotista').sort((a,b)=>inicioEtapa(a).localeCompare(inicioEtapa(b)))],['Em prova',ativos.filter(m=>m.status==='prova')],['Aprovados',fins.filter(m=>m.status==='aprovado').sort((a,b)=>b.data_fim.localeCompare(a.data_fim))],['Reprovados',fins.filter(m=>m.status==='reprovado')]];
+    document.getElementById('pl-quadro').innerHTML=cols.map(([n,a])=>`<div class="kb-col"><div class="kb-col-hd">${n}<span class="kb-cnt">${a.length}</span></div><div class="kb-col-body">${a.length?a.map(card).join(''):'<div class="kb-empty">Nenhum</div>'}</div></div>`).join('');
+  }
+  function linha(ativos,fins){
+    const lista=[...ativos,...fins];
+    const seg=x=>x.etapa==='p'?`<div class="pl-seg p${x.atual?' atual':''}" style="width:${Math.max(28,x.d*14)}px" title="Na pilotista, ${x.rod}ª rodada">${x.d}d</div>`
+      :`<div class="pl-seg r${x.atual?' atual':''}" title="Prova">${x.atual?'aguard.':({ajuste:'ajuste',aprovado:'aprovada',reprovado:'reprov.'}[x.res]||'prova')}${x.d?' '+x.d+'d':''}</div>`;
+    const sit=m=>m.status==='pilotista'?(parada(m)?`<span style="color:var(--yw)">Parada há ${dias(inicioEtapa(m),hojeL())} dias</span>`:'Na pilotista'):m.status==='prova'?'Em prova':m.status==='aprovado'?`<span style="color:var(--yw)">Aprovado ${fDc(m.data_fim)}</span>`:`Reprovado ${fDc(m.data_fim)}`;
+    document.getElementById('pl-linha').innerHTML=`<div style="min-width:900px"><div class="pl-linha hd"><span>Ref</span><span>Modelo</span><span>Linha do tempo</span><span style="text-align:right">Rodadas</span><span style="text-align:right">Dias</span><span>Situação</span></div>${
+      lista.length?lista.map(m=>`<div class="pl-linha" onclick="PL.det('${m.id}')"><span><span class="refchip">${esc(m.ref)}</span></span><span style="font-weight:500;color:#fff">${esc(m.nome)}</span><div class="pl-segs">${intervalos(m).map(seg).join('')}</div><span style="text-align:right;font-family:var(--mono)">${m.rodada}</span><span style="text-align:right;font-family:var(--mono)">${dias(m.data_entrega,m.data_fim||hojeL())}</span><span style="font-size:13px">${sit(m)}</span></div>`).join(''):'<div class="nd">Nenhum modelo</div>'
+    }<div style="display:flex;gap:20px;padding:12px 16px;font-size:12px;color:var(--t2)"><span style="display:flex;align-items:center;gap:6px"><span class="pl-seg p" style="width:14px;padding:0"></span>Na pilotista</span><span style="display:flex;align-items:center;gap:6px"><span class="pl-seg r" style="width:14px;padding:0"></span>Prova</span><span style="display:flex;align-items:center;gap:6px"><span class="pl-seg p atual" style="width:14px;padding:0"></span>Etapa atual</span></div></div>`;
+  }
+  function vista(v){vis=v;document.getElementById('pl-v-quadro').classList.toggle('on',v==='quadro');document.getElementById('pl-v-linha').classList.toggle('on',v==='linha');
+    document.getElementById('pl-quadro').style.display=v==='quadro'?'':'none';document.getElementById('pl-linha').style.display=v==='linha'?'':'none';
+    try{localStorage.setItem('lv_pl_vista',v)}catch(e){} render();}
+  try{if(localStorage.getItem('lv_pl_vista')==='linha')setTimeout(()=>vista('linha'),0)}catch(e){}
+
+  const campos=['ref','nome','tipo','col','modelista','pilotista','obs'];
+  function novo(){
+    document.getElementById('pl-n-tit').textContent='Novo modelo';document.getElementById('pl-n-id').value='';
+    campos.forEach(c=>document.getElementById('pl-n-'+c).value='');
+    document.getElementById('pl-n-data').value=hojeL();document.getElementById('pl-n-data-w').style.display='';
+    abrirModal('mo-pl-novo');setTimeout(()=>document.getElementById('pl-n-ref').focus(),50);
+  }
+  function editar(){
+    const m=MODS.find(x=>x.id===detId);fecharModal('mo-pl-det');
+    document.getElementById('pl-n-tit').textContent='Editar modelo';document.getElementById('pl-n-id').value=m.id;
+    const v={ref:m.ref,nome:m.nome,tipo:m.tipo_peca,col:m.colecao,modelista:m.modelista,pilotista:m.pilotista,obs:m.obs};
+    campos.forEach(c=>document.getElementById('pl-n-'+c).value=v[c]||'');
+    document.getElementById('pl-n-data-w').style.display='none';abrirModal('mo-pl-novo');
+  }
+  async function salvarNovo(){
+    const g=c=>document.getElementById('pl-n-'+c).value.trim(),up=c=>g(c).toUpperCase()||null;
+    if(!g('ref')||!g('nome')){toast('Preencha referência e nome.','err');return;}
+    const dados={ref:g('ref'),nome:up('nome'),tipo_peca:up('tipo'),colecao:up('col'),modelista:up('modelista'),pilotista:up('pilotista'),obs:g('obs')||null};
+    const id=g('id'),btn=document.getElementById('pl-n-btn');btn.disabled=true;
+    try{
+      if(id){await db('pilotos?id=eq.'+id,'PATCH',dados);toast('Modelo atualizado.');}
+      else{
+        if(MODS.some(m=>m.ref===dados.ref&&['pilotista','prova'].includes(m.status))&&!confirm(`Já existe uma piloto em andamento da REF ${dados.ref}. Criar outra mesmo assim?`)){btn.disabled=false;return;}
+        const data=g('data');if(!data){toast('Informe a data.','err');btn.disabled=false;return;}
+        const[m]=await db('pilotos','POST',{...dados,data_entrega:data,status:'pilotista',rodada:1});
+        await db('piloto_eventos','POST',{piloto_id:m.id,tipo:'entrega',data,rodada:1});
+        toast('Modelo enviado para a pilotista.');
+      }
+      fecharModal('mo-pl-novo');await carregar();
+    }catch(e){toast('Erro: '+e.message,'err');}
+    btn.disabled=false;
+  }
+  const TIT={prova:['Enviar para prova','Observação'],aprovado:['Aprovar modelo','Observação'],ajuste:['Precisa de ajuste','O que ajustar *'],reprovado:['Reprovar modelo','Motivo']};
+  function acao(id,tipo){
+    const m=MODS.find(x=>x.id===id);acaoAtual={id,tipo};
+    document.getElementById('pl-a-tit').textContent=TIT[tipo][0];document.getElementById('pl-a-obs-l').textContent=TIT[tipo][1];
+    document.getElementById('pl-a-mod').textContent=`REF ${m.ref} · ${m.nome} · ${m.rodada}ª rodada`;
+    document.getElementById('pl-a-data').value=hojeL();document.getElementById('pl-a-obs').value='';abrirModal('mo-pl-acao');
+  }
+  async function confirmar(){
+    const m=MODS.find(x=>x.id===acaoAtual.id),t=acaoAtual.tipo,data=document.getElementById('pl-a-data').value,obs=document.getElementById('pl-a-obs').value.trim();
+    if(!data){toast('Informe a data.','err');return;}
+    if(data<inicioEtapa(m)){toast(`A data não pode ser antes de ${fD(inicioEtapa(m))}, quando começou esta etapa.`,'err');return;}
+    if(t==='ajuste'&&!obs){toast('Descreva o que precisa ajustar.','err');return;}
+    const btn=document.getElementById('pl-a-btn');btn.disabled=true;
+    const rod=t==='ajuste'?m.rodada+1:m.rodada;
+    const patch=t==='prova'?{status:'prova'}:t==='ajuste'?{status:'pilotista',rodada:rod}:{status:t,data_fim:data};
+    try{
+      await db('piloto_eventos','POST',{piloto_id:m.id,tipo:t,data,rodada:rod,obs:obs||null});
+      await db('pilotos?id=eq.'+m.id,'PATCH',patch);
+      toast({prova:'Enviado para prova.',ajuste:`Voltou para a pilotista — ${rod}ª rodada.`,aprovado:'Modelo aprovado.',reprovado:'Modelo reprovado.'}[t]);
+      fecharModal('mo-pl-acao');await carregar();
+    }catch(e){toast('Erro: '+e.message,'err');}
+    btn.disabled=false;
+  }
+  const NOMEV={entrega:'Modelista entregou → pilotista',prova:'Enviado para prova',ajuste:'Prova: precisa de ajuste → volta para a pilotista',aprovado:'Prova: aprovado',reprovado:'Prova: reprovado'};
+  function det(id){
+    detId=id;const m=MODS.find(x=>x.id===id),ev=EVS[id]||[],ints=intervalos(m);
+    document.getElementById('pl-d-ref').textContent='REF '+m.ref;document.getElementById('pl-d-nome').textContent=m.nome;
+    document.getElementById('pl-d-st').textContent=ROT[m.status]+(m.status==='pilotista'||m.status==='prova'?` · ${m.rodada}ª rodada`:'');
+    document.getElementById('pl-d-info').textContent=[m.tipo_peca,m.colecao,m.modelista&&'Modelista: '+m.modelista,m.pilotista&&'Pilotista: '+m.pilotista,m.obs].filter(Boolean).join(' · ')||'Sem outros dados';
+    const sp=ints.filter(x=>x.etapa==='p').reduce((s,x)=>s+x.d,0),sr=ints.filter(x=>x.etapa==='r').reduce((s,x)=>s+x.d,0);
+    document.getElementById('pl-d-tempos').innerHTML=[['Total',dias(m.data_entrega,m.data_fim||hojeL())+' dias'],['Na pilotista',sp+' dias'],['Em prova',sr+' dias'],['Rodadas',m.rodada]].map(s=>`<div class="stat"><div class="sl">${s[0]}</div><div class="sv">${s[1]}</div></div>`).join('');
+    document.getElementById('pl-d-ev').innerHTML=ev.map(e=>`<div class="pl-ev"><input type="date" value="${e.data}" onchange="PL.mudarData('${e.id}',this.value)"><div style="flex:1"><div>${NOMEV[e.tipo]}</div>${e.obs?`<div class="ss" style="margin:2px 0 0">${esc(e.obs)}</div>`:''}</div><span class="ss" style="margin:0">${e.rodada}ª rodada</span></div>`).join('');
+    document.getElementById('pl-d-desf').style.display=ev.length>1?'':'none';
+    abrirModal('mo-pl-det');
+  }
+  async function mudarData(evId,data){
+    const m=MODS.find(x=>x.id===detId),ev=EVS[detId],i=ev.findIndex(e=>e.id===evId);
+    if(!data||(i>0&&data<ev[i-1].data)||(i<ev.length-1&&data>ev[i+1].data)){toast('A data precisa ficar entre o passo anterior e o seguinte.','err');det(detId);return;}
+    try{
+      await db('piloto_eventos?id=eq.'+evId,'PATCH',{data});
+      if(ev[i].tipo==='entrega')await db('pilotos?id=eq.'+m.id,'PATCH',{data_entrega:data});
+      if(['aprovado','reprovado'].includes(ev[i].tipo))await db('pilotos?id=eq.'+m.id,'PATCH',{data_fim:data});
+      toast('Data corrigida.');await carregar();det(detId);
+    }catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function desfazer(){
+    const m=MODS.find(x=>x.id===detId),ev=EVS[detId],u=ev[ev.length-1];
+    if(!confirm(`Desfazer "${NOMEV[u.tipo]}" de ${fD(u.data)}?`))return;
+    const patch=u.tipo==='prova'?{status:'pilotista'}:u.tipo==='ajuste'?{status:'prova',rodada:m.rodada-1}:{status:'prova',data_fim:null};
+    try{await db('piloto_eventos?id=eq.'+u.id,'DELETE');await db('pilotos?id=eq.'+m.id,'PATCH',patch);toast('Passo desfeito.');await carregar();det(detId);}
+    catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function excluir(){
+    const m=MODS.find(x=>x.id===detId);
+    if(!confirm(`Excluir REF ${m.ref} ${m.nome} e todo o histórico? Não dá para desfazer.`))return;
+    try{await db('pilotos?id=eq.'+m.id,'DELETE');fecharModal('mo-pl-det');toast('Modelo excluído.');await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  return{carregar,render,vista,novo,editar,salvarNovo,acao,confirmar,det,mudarData,desfazer,excluir};
+})();
+// ===== CONSERTOS DA LOJA (mesmas tabelas do consertos.netlify.app) =====
+const CS=(()=>{
+  const SERVICOS=['Barra','Ajuste de cintura','Ajuste de cós','Pence','Trocar zíper','Botão','Costura soltou'];
+  const ETAPAS={recebido:'Recebido',no_conserto:'No conserto',pronto:'Pronto',devolvido:'Devolvido',cancelado:'Cancelado'};
+  const CHIP={recebido:'cb',no_conserto:'co',pronto:'cg',devolvido:'cgr',cancelado:'cr'};
+  const STATUS_LEGADO={recebido:'aberta',no_conserto:'aberta',pronto:'retornada',devolvido:'retornada',cancelado:'cancelada'};
+  let ORD=[],COST=[],PAGOS=new Map(),pagarIds=[];
+  const hojeL=()=>new Date().toLocaleDateString('sv-SE');
+  const somaDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE');};
+  const fDc=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
+  const fBRL=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const etapaDe=o=>o.etapa||({aberta:'no_conserto',retornada:'pronto',paga:'devolvido',cancelada:'cancelado'}[o.status]||'recebido');
+  const temCusto=o=>o.tem_custo??Number(o.valor)>0;
+  const atrasado=o=>['recebido','no_conserto'].includes(etapaDe(o))&&o.data_retorno_previsto&&o.data_retorno_previsto<hojeL();
+
+  async function carregar(){
+    try{
+      const[o,c,p]=await Promise.all([db('consertos_ordens?select=*&order=created_at.desc'),db('consertos_costureiras?select=*&order=nome'),db('consertos_pagamentos?select=*&order=data_pagamento.desc')]);
+      ORD=o;COST=c;PAGOS=new Map(p.map(x=>[x.ordem_id,x]));render();
+    }catch(e){toast('Erro ao carregar consertos: '+e.message,'err');}
+  }
+  function cartao(o){
+    const et=etapaDe(o),cost=COST.find(c=>c.id===o.costureira_id),tel=(o.telefone||'').replace(/\D/g,''),b=[];
+    if(et==='recebido')b.push(`<button class="btn bg bsm" onclick="CS.mover('${o.id}','no_conserto')">Enviar p/ conserto</button>`);
+    if(et==='recebido'||et==='no_conserto')b.push(`<button class="btn bgr bsm" onclick="CS.mover('${o.id}','pronto')">Ficou pronto</button>`);
+    if(et==='pronto'){if(tel)b.push(`<button class="btn bwa bsm" onclick="CS.avisar('${o.id}')">${o.avisado_em?'Avisar de novo':'Avisar no WhatsApp'}</button>`);b.push(`<button class="btn bgr bsm" onclick="CS.mover('${o.id}','devolvido')">Devolvido</button>`);}
+    if(et!=='devolvido'&&et!=='cancelado')b.push(`<button class="btn bg bsm" onclick="CS.editar('${o.id}')">Editar</button>`);
+    const extra=[o.peca?esc(o.peca):'',esc(o.descricao||o.tipo_conserto||''),`entrou ${fDc(o.data_entrada)} · prazo ${fDc(o.data_retorno_previsto)}`,et==='pronto'&&o.avisado_em?`avisada ${fDc(o.avisado_em)}`:'',temCusto(o)?`${cost?esc(cost.nome)+' · ':''}${fBRL(o.valor)}${PAGOS.has(o.id)?' (pago)':''}`:''].filter(Boolean).join(' · ');
+    return`<div class="cs-card"><span class="cs-num">#${o.numero_ordem??''}</span><div class="cs-info"><b>${esc(o.nome_cliente)}</b> ${o.telefone?`<span style="color:var(--t3);font-size:12px">${esc(o.telefone)}</span>`:''} <span class="chip ${CHIP[et]}">${ETAPAS[et]}</span>${atrasado(o)?' <span class="chip cr">atrasado</span>':''}<div class="cs-x">${extra}</div></div><div class="cs-acts">${b.join('')}</div></div>`;
+  }
+  const lista=(id,a,v)=>{document.getElementById(id).innerHTML=a.length?a.map(cartao).join(''):`<div class="nd" style="text-align:left;padding:8px 0">${v}</div>`;};
+  function render(){
+    const ab=ORD.filter(o=>!['devolvido','cancelado'].includes(etapaDe(o))),pr=ab.filter(o=>etapaDe(o)==='pronto'),at=ab.filter(atrasado),an=ab.filter(o=>etapaDe(o)!=='pronto'&&!atrasado(o)),mes=hojeL().slice(0,7);
+    document.getElementById('cs-k-pronto').textContent=pr.length;document.getElementById('cs-k-atraso').textContent=at.length;
+    document.getElementById('cs-k-and').textContent=an.length+at.length;document.getElementById('cs-k-mes').textContent=ORD.filter(o=>(o.data_entrada||'').startsWith(mes)).length;
+    lista('cs-l-pronto',pr,'Nenhum conserto pronto esperando a cliente.');lista('cs-l-atraso',at,'Nada atrasado.');lista('cs-l-and',an,'Nenhum conserto em andamento.');
+    renderTodos();renderPag();
+  }
+  function renderTodos(){
+    const q=document.getElementById('cs-busca').value.toLowerCase().trim(),f=document.getElementById('cs-f-etapa').value;
+    lista('cs-l-todos',ORD.filter(o=>(!f||etapaDe(o)===f)&&(!q||[o.nome_cliente,o.telefone,o.peca,o.descricao,o.tipo_conserto,String(o.numero_ordem)].some(x=>String(x||'').toLowerCase().includes(q)))),'Nenhum conserto encontrado.');
+  }
+  function aba(a){['painel','todos','pag'].forEach(x=>{document.getElementById('cs-p-'+x).style.display=x===a?'':'none';document.getElementById('cs-t-'+x).classList.toggle('active',x===a);});}
+  const atualizar=(id,c)=>db('consertos_ordens?id=eq.'+id,'PATCH',{...c,updated_at:new Date().toISOString()});
+  async function mover(id,et){
+    const o=ORD.find(x=>x.id===id);if(et==='devolvido'&&!confirm(`Confirmar que ${o.nome_cliente} retirou a peça?`))return;
+    const c={etapa:et,status:PAGOS.has(id)?'paga':STATUS_LEGADO[et]};
+    if(et==='pronto')c.pronto_em=new Date().toISOString();if(et==='devolvido')c.devolvido_em=new Date().toISOString();
+    try{await atualizar(id,c);toast(ETAPAS[et]);await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function avisar(id){
+    const o=ORD.find(x=>x.id===id);let tel=(o.telefone||'').replace(/\D/g,'');if(tel.length<=11)tel='55'+tel;
+    const nome=(o.nome_cliente||'').split(' ')[0];
+    const msg=`Olá ${nome}! Aqui é do Studio Lorena Vieira. Seu conserto${o.peca?' ('+o.peca+')':''} já está pronto para retirada na loja. Te esperamos! 💛`;
+    window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`,'_blank');
+    try{await atualizar(id,{avisado_em:new Date().toISOString()});await carregar();}catch(e){}
+  }
+  function costOpts(sel){document.getElementById('cs-m-cost').innerHTML='<option value="">—</option>'+COST.filter(c=>c.ativo||c.id===sel).map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');document.getElementById('cs-m-cost').value=sel||'';}
+  function chips(){const el=document.getElementById('cs-m-chips');if(el.dataset.ok)return;el.dataset.ok=1;el.innerHTML=SERVICOS.map(s=>`<button type="button">${s}</button>`).join('');
+    el.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;const t=document.getElementById('cs-m-serv');t.value=t.value?`${t.value}, ${e.target.textContent.toLowerCase()}`:e.target.textContent;t.focus();});}
+  function preencher(o){
+    const s=(i,v)=>document.getElementById(i).value=v;
+    s('cs-m-id',o.id||'');s('cs-m-cliente',o.nome_cliente||'');s('cs-m-tel',o.telefone||'');s('cs-m-peca',o.peca||'');s('cs-m-serv',o.descricao||o.tipo_conserto||'');
+    s('cs-m-ent',o.data_entrada||hojeL());s('cs-m-prazo',o.data_retorno_previsto||somaDias(7));s('cs-m-obs',o.observacoes||'');
+    const c=o.id?temCusto(o):false;document.getElementById('cs-m-custo').checked=c;document.getElementById('cs-m-custo-w').style.display=c?'':'none';
+    s('cs-m-valor',c?String(o.valor).replace('.',','):'');costOpts(o.costureira_id);chips();
+  }
+  function novo(){document.getElementById('cs-m-tit').textContent='Novo conserto';preencher({});abrirModal('mo-cs');setTimeout(()=>document.getElementById('cs-m-cliente').focus(),50);}
+  function editar(id){const o=ORD.find(x=>x.id===id);document.getElementById('cs-m-tit').textContent=`Editar conserto #${o.numero_ordem??''}`;preencher(o);abrirModal('mo-cs');}
+  async function salvar(){
+    const v=i=>document.getElementById(i).value.trim();
+    if(!v('cs-m-cliente')||!v('cs-m-peca')||!v('cs-m-serv')||!v('cs-m-prazo')){toast('Preencha cliente, peça, o que fazer e prazo.','err');return;}
+    const custo=document.getElementById('cs-m-custo').checked,valor=custo?Number(v('cs-m-valor').replace(/\./g,'').replace(',','.'))||0:0;
+    const d={nome_cliente:v('cs-m-cliente'),telefone:v('cs-m-tel')||null,peca:v('cs-m-peca'),descricao:v('cs-m-serv'),tipo_conserto:v('cs-m-serv').slice(0,120),data_entrada:v('cs-m-ent')||hojeL(),data_retorno_previsto:v('cs-m-prazo'),observacoes:v('cs-m-obs')||null,tem_custo:custo,valor,costureira_id:custo?(document.getElementById('cs-m-cost').value||null):null};
+    const id=v('cs-m-id'),btn=document.getElementById('cs-m-btn');btn.disabled=true;
+    try{
+      if(id){await atualizar(id,d);toast('Conserto atualizado.');}
+      else{const[n]=await db('consertos_ordens','POST',{...d,etapa:'recebido',status:'aberta'});toast(`Conserto #${n.numero_ordem} registrado — anote o número na etiqueta da peça.`);}
+      fecharModal('mo-cs');await carregar();
+    }catch(e){toast('Erro ao salvar: '+e.message,'err');}
+    btn.disabled=false;
+  }
+  function renderPag(){
+    const cc=ORD.filter(o=>temCusto(o)&&etapaDe(o)!=='cancelado'),ap=cc.filter(o=>!PAGOS.has(o.id)&&['pronto','devolvido'].includes(etapaDe(o))),g={};
+    ap.forEach(o=>(g[o.costureira_id||'-']||=[]).push(o));
+    document.getElementById('cs-l-apagar').innerHTML=Object.keys(g).length?Object.entries(g).map(([cid,os])=>{const c=COST.find(x=>x.id===cid),t=os.reduce((s,o)=>s+Number(o.valor),0);
+      return`<div class="cs-card"><div class="cs-info"><b>${c?esc(c.nome):'Sem costureira'}</b>${c?.chave_pix?` <span style="color:var(--t3);font-size:12px">PIX: ${esc(c.chave_pix)}</span>`:''}<div class="cs-x">${os.map(o=>`#${o.numero_ordem} ${esc(o.nome_cliente)} (${fBRL(o.valor)})`).join(' · ')}</div></div><b style="font-family:var(--mono)">${fBRL(t)}</b><button class="btn bgr bsm" onclick="CS.pagar('${os.map(o=>o.id).join(',')}')">Pagar</button></div>`;}).join(''):'<div class="nd" style="text-align:left;padding:8px 0">Nada a pagar.</div>';
+    const pg=cc.filter(o=>PAGOS.has(o.id)).sort((a,b)=>(PAGOS.get(b.id).data_pagamento||'').localeCompare(PAGOS.get(a.id).data_pagamento||'')).slice(0,50);
+    document.getElementById('cs-l-pagos').innerHTML=pg.length?`<div class="card0"><div class="tw"><table style="min-width:600px"><thead><tr><th>Nº</th><th>Cliente</th><th>Costureira</th><th>Pago em</th><th>Valor</th></tr></thead><tbody>${pg.map(o=>{const p=PAGOS.get(o.id),c=COST.find(x=>x.id===o.costureira_id);return`<tr><td>#${o.numero_ordem}</td><td>${esc(o.nome_cliente)}</td><td>${c?esc(c.nome):'—'}</td><td>${fDc(p.data_pagamento)} · ${esc(p.forma_pagamento||'')}</td><td>${fBRL(p.valor_pago)}</td></tr>`;}).join('')}</tbody></table></div></div>`:'<div class="nd" style="text-align:left;padding:8px 0">Nenhum pagamento registrado.</div>';
+    document.getElementById('cs-l-cost').innerHTML=COST.length?COST.map(c=>`<div class="cs-card"><div class="cs-info"><b>${esc(c.nome)}</b><div class="cs-x">${esc(c.telefone||'')}${c.chave_pix?' · PIX '+esc(c.chave_pix):''}${c.ativo?'':' · inativa'}</div></div><div class="cs-acts"><button class="btn bg bsm" onclick="CS.costureira('${c.id}')">Editar</button><button class="btn bg bsm" onclick="CS.ativar('${c.id}',${!c.ativo})">${c.ativo?'Desativar':'Ativar'}</button></div></div>`).join(''):'<div class="nd" style="text-align:left;padding:8px 0">Nenhuma costureira cadastrada.</div>';
+  }
+  function pagar(ids){pagarIds=ids.split(',');const t=pagarIds.reduce((s,id)=>s+Number(ORD.find(o=>o.id===id).valor),0);document.getElementById('cs-p-res').textContent=`${pagarIds.length} conserto(s) · total ${fBRL(t)}`;document.getElementById('cs-p-data').value=hojeL();abrirModal('mo-cs-pag');}
+  async function confirmarPag(){
+    const data=document.getElementById('cs-p-data').value,forma=document.getElementById('cs-p-forma').value;
+    try{for(const id of pagarIds){const o=ORD.find(x=>x.id===id);await db('consertos_pagamentos','POST',{ordem_id:id,valor_pago:o.valor,data_pagamento:data,forma_pagamento:forma});await atualizar(id,{status:'paga'});}
+      toast('Pagamento registrado.');fecharModal('mo-cs-pag');await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  function costureira(id){const c=COST.find(x=>x.id===id)||{};['id','nome','tel','pix'].forEach(k=>document.getElementById('cs-c-'+k).value=({id:c.id,nome:c.nome,tel:c.telefone,pix:c.chave_pix})[k]||'');abrirModal('mo-cs-cost');}
+  async function salvarCost(){
+    const id=document.getElementById('cs-c-id').value,d={nome:document.getElementById('cs-c-nome').value.trim(),telefone:document.getElementById('cs-c-tel').value.trim()||null,chave_pix:document.getElementById('cs-c-pix').value.trim()||null};
+    if(!d.nome){toast('Informe o nome.','err');return;}
+    try{if(id)await db('consertos_costureiras?id=eq.'+id,'PATCH',d);else await db('consertos_costureiras','POST',{...d,ativo:true});fecharModal('mo-cs-cost');await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function ativar(id,ativo){try{await db('consertos_costureiras?id=eq.'+id,'PATCH',{ativo});await carregar();}catch(e){toast('Erro: '+e.message,'err');}}
+  return{carregar,render,renderTodos,aba,mover,avisar,novo,editar,salvar,pagar,confirmarPag,costureira,salvarCost,ativar};
+})();
 </script>
 </body>
 </html>

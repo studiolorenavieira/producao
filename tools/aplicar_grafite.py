@@ -59,13 +59,15 @@ ICO = {
  "pagamentos": "M2 5h20v14H2zM2 10h20",
  "relatorios": "M3 3v18h18M7 16v-4M12 16V8M17 16v-7",
  "lancamentos": "M3 5h18v16H3zM16 3v4M8 3v4M3 10h18",
+ "pilotos": "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z",
+ "consertos": "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
 }
 NOMES = {"dash": "Dashboard", "cortes": "Cortes", "faccoes": "Facções", "acabamentos": "Acabamento", "kanban": "Kanban",
-         "pagamentos": "Pagamentos", "relatorios": "Relatórios", "lancamentos": "Lançamentos"}
+         "pagamentos": "Pagamentos", "relatorios": "Relatórios", "lancamentos": "Lançamentos", "pilotos": "Pilotos", "consertos": "Consertos"}
 svg = lambda d: f'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
 def item(p, ativo=False):
     return f'<button class="nb{" active" if ativo else ""}" onclick="P(\'{p}\')" title="{NOMES[p]}">{svg(ICO[p])}<span>{NOMES[p]}</span></button>'
-grupos = [("Produção", ["dash", "cortes", "faccoes", "acabamentos", "kanban"]), ("Gestão", ["pagamentos", "relatorios", "lancamentos"])]
+grupos = [("Produção", ["dash", "pilotos", "cortes", "faccoes", "acabamentos", "kanban"]), ("Gestão", ["pagamentos", "relatorios", "lancamentos", "consertos"])]
 lado = ['<aside class="side" id="side">',
         '  <div class="side-top"><div class="brand">Lorena Vieira <span>· produção</span></div>'
         f'<button class="side-tg" onclick="toggleMenu()" aria-label="Recolher ou abrir menu" title="Recolher ou abrir menu">{svg("M3 3h18v18H3zM9 3v18")}</button></div>']
@@ -143,6 +145,16 @@ t = t.replace(">✕</button>", f' aria-label="Excluir">{XIS}</button>')
 t = t.replace("${emProducao}⚙️", "${emProducao}")
 t = t.replace('placeholder="🔍 MODELO..."', 'placeholder="Buscar modelo"')
 t = re.sub("[\U0001F300-\U0001FAFF☀-⛿✅❌✂⚙⌛⏳]️?\\s?", "", t)
+
+# ---------- módulos novos (Pilotos, Consertos) ----------
+for nome in ["pilotos", "consertos"]:
+    src = (raiz / "tools" / "modulos" / f"{nome}.html").read_text(encoding="utf8")
+    partes = dict(re.findall(r"<!--(CSS|PAGE|MODALS|SCRIPT)-->\n(.*?)(?=<!--(?:CSS|PAGE|MODALS|SCRIPT)-->|\Z)", src, re.S))
+    t = t.replace("</style>", partes["CSS"] + "</style>", 1)
+    troca("<!-- KANBAN -->", partes["PAGE"] + "<!-- KANBAN -->", 1)
+    troca('<div class="toast" id="toast"></div>', partes["MODALS"] + '<div class="toast" id="toast"></div>', 1)
+    k = t.rindex("</script>"); t = t[:k] + partes["SCRIPT"] + t[k:]
+troca("kanban:loadKanban", "kanban:loadKanban,pilotos:()=>PL.carregar(),consertos:()=>CS.carregar()", 1)
 
 (raiz / "novo").mkdir(exist_ok=True)
 (raiz / "novo" / "index.html").write_text(t, encoding="utf8")

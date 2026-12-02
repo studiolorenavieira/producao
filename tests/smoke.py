@@ -4,7 +4,7 @@ Uso: python3 tests/smoke.py novo/index.html
 import sys, json, pathlib
 from playwright.sync_api import sync_playwright
 
-PAGES = ["dash", "cortes", "faccoes", "acabamentos", "pagamentos", "relatorios", "lancamentos", "kanban"]
+PAGES = ["dash", "cortes", "faccoes", "acabamentos", "pagamentos", "relatorios", "lancamentos", "kanban", "pilotos", "consertos"]
 arq = pathlib.Path(sys.argv[1]).resolve()
 out = pathlib.Path("/tmp/shots"); out.mkdir(exist_ok=True)
 erros = []

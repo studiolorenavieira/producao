@@ -1,0 +1,188 @@
+<!--CSS-->
+.cs-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cs-num{font-family:var(--mono);font-size:12px;font-weight:500;color:#E3C566;background:rgba(212,178,76,.10);border-radius:6px;padding:2px 8px;min-width:44px;text-align:center}
+.cs-info{flex:1;min-width:220px}
+.cs-info b{font-size:15px;font-weight:500;color:#fff}
+.cs-info .cs-x{color:var(--t3);font-size:12px;margin-top:4px}
+.cs-acts{display:flex;gap:6px;flex-wrap:wrap}
+.cs-sec{margin-bottom:24px}
+.cs-sec h3{font-size:13px;font-weight:500;color:var(--t2);margin:0 0 10px}
+.cs-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cs-chips button{border:1px solid var(--bd);background:var(--s2);color:var(--t2);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.cs-chips button:hover{color:var(--tx)}
+.bwa{background:rgba(107,163,131,.14);color:var(--gn);border:1px solid rgba(107,163,131,.3)}
+<!--PAGE-->
+<div id="pg-consertos" style="display:none">
+  <div class="sh">
+    <div><div class="st">Consertos da loja</div><div class="ss">Mesmos dados do sistema de consertos da loja — o que é lançado lá aparece aqui, e vice-versa</div></div>
+    <button class="btn by" onclick="CS.novo()">+ Novo conserto</button>
+  </div>
+  <div class="tabs" style="max-width:420px">
+    <button class="tab active" id="cs-t-painel" onclick="CS.aba('painel')">Painel</button>
+    <button class="tab" id="cs-t-todos" onclick="CS.aba('todos')">Todos</button>
+    <button class="tab" id="cs-t-pag" onclick="CS.aba('pag')">Pagamentos</button>
+  </div>
+  <div id="cs-p-painel">
+    <div class="stats">
+      <div class="stat"><div class="sl">Prontos esperando a cliente</div><div class="sv" id="cs-k-pronto" style="color:var(--gn)">—</div></div>
+      <div class="stat"><div class="sl">Atrasados</div><div class="sv" id="cs-k-atraso" style="color:var(--rd)">—</div></div>
+      <div class="stat"><div class="sl">Em andamento</div><div class="sv" id="cs-k-and">—</div></div>
+      <div class="stat"><div class="sl">Recebidos no mês</div><div class="sv" id="cs-k-mes">—</div></div>
+    </div>
+    <div class="cs-sec"><h3>Prontos — avisar e devolver</h3><div id="cs-l-pronto"></div></div>
+    <div class="cs-sec"><h3>Atrasados</h3><div id="cs-l-atraso"></div></div>
+    <div class="cs-sec"><h3>Em andamento</h3><div id="cs-l-and"></div></div>
+  </div>
+  <div id="cs-p-todos" style="display:none">
+    <div class="flt"><input type="search" id="cs-busca" placeholder="Buscar por cliente, telefone, peça ou nº" style="flex:1;min-width:220px;text-transform:none" oninput="CS.renderTodos()">
+      <select id="cs-f-etapa" onchange="CS.renderTodos()"><option value="">Todas as etapas</option><option value="recebido">Recebido</option><option value="no_conserto">No conserto</option><option value="pronto">Pronto</option><option value="devolvido">Devolvido</option><option value="cancelado">Cancelado</option></select></div>
+    <div id="cs-l-todos"></div>
+  </div>
+  <div id="cs-p-pag" style="display:none">
+    <div class="ss" style="margin:0 0 16px">Só aparecem aqui os consertos marcados com custo (feitos por costureira paga).</div>
+    <div class="cs-sec"><h3>A pagar</h3><div id="cs-l-apagar"></div></div>
+    <div class="cs-sec"><h3>Pagos (últimos 50)</h3><div id="cs-l-pagos"></div></div>
+    <div class="cs-sec"><h3 style="display:flex;align-items:center;justify-content:space-between">Costureiras <button class="btn bg bsm" onclick="CS.costureira()">+ Costureira</button></h3><div id="cs-l-cost"></div></div>
+  </div>
+</div>
+<!--MODALS-->
+<div class="mo" id="mo-cs"><div class="md">
+  <div class="md-t" id="cs-m-tit">Novo conserto</div><input type="hidden" id="cs-m-id">
+  <div class="fg">
+    <div class="fi"><label>Cliente *</label><input id="cs-m-cliente" autocomplete="off"></div>
+    <div class="fi"><label>Telefone (WhatsApp)</label><input id="cs-m-tel" inputmode="tel" placeholder="62 99999-9999"></div>
+  </div>
+  <div class="fi" style="margin-top:12px"><label>Peça *</label><input id="cs-m-peca" placeholder="Ex.: Calça Monique preta 38"></div>
+  <div class="fi" style="margin-top:12px"><label>O que fazer *</label><textarea id="cs-m-serv" placeholder="Ex.: barra 2 cm"></textarea><div class="cs-chips" id="cs-m-chips"></div></div>
+  <div class="fg" style="margin-top:12px">
+    <div class="fi"><label>Entrada</label><input type="date" id="cs-m-ent"></div>
+    <div class="fi"><label>Prazo para devolver *</label><input type="date" id="cs-m-prazo"></div>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;margin:14px 0 10px;font-size:13px"><input type="checkbox" id="cs-m-custo" onchange="document.getElementById('cs-m-custo-w').style.display=this.checked?'':'none'"> Teve custo (costureira paga)</label>
+  <div class="fg" id="cs-m-custo-w" style="display:none">
+    <div class="fi"><label>Costureira</label><select id="cs-m-cost"></select></div>
+    <div class="fi"><label>Valor (R$)</label><input id="cs-m-valor" inputmode="decimal" placeholder="0,00"></div>
+  </div>
+  <div class="fi" style="margin-top:12px"><label>Observações</label><input id="cs-m-obs"></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-cs')">Cancelar</button><button class="btn by" id="cs-m-btn" onclick="CS.salvar()">Salvar</button></div>
+</div></div>
+<div class="mo" id="mo-cs-pag"><div class="md" style="max-width:440px">
+  <div class="md-t">Registrar pagamento</div><div class="ss" id="cs-p-res" style="margin:-10px 0 16px"></div>
+  <div class="fg"><div class="fi"><label>Data</label><input type="date" id="cs-p-data"></div>
+    <div class="fi"><label>Forma</label><select id="cs-p-forma"><option value="pix">PIX</option><option value="dinheiro">Dinheiro</option><option value="transferencia">Transferência</option></select></div></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-cs-pag')">Cancelar</button><button class="btn by" onclick="CS.confirmarPag()">Confirmar</button></div>
+</div></div>
+<div class="mo" id="mo-cs-cost"><div class="md" style="max-width:440px">
+  <div class="md-t">Costureira</div><input type="hidden" id="cs-c-id">
+  <div class="fi"><label>Nome *</label><input id="cs-c-nome"></div>
+  <div class="fg" style="margin-top:12px"><div class="fi"><label>Telefone</label><input id="cs-c-tel"></div><div class="fi"><label>Chave PIX</label><input id="cs-c-pix"></div></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-cs-cost')">Cancelar</button><button class="btn by" onclick="CS.salvarCost()">Salvar</button></div>
+</div></div>
+<!--SCRIPT-->
+// ===== CONSERTOS DA LOJA (mesmas tabelas do consertos.netlify.app) =====
+const CS=(()=>{
+  const SERVICOS=['Barra','Ajuste de cintura','Ajuste de cós','Pence','Trocar zíper','Botão','Costura soltou'];
+  const ETAPAS={recebido:'Recebido',no_conserto:'No conserto',pronto:'Pronto',devolvido:'Devolvido',cancelado:'Cancelado'};
+  const CHIP={recebido:'cb',no_conserto:'co',pronto:'cg',devolvido:'cgr',cancelado:'cr'};
+  const STATUS_LEGADO={recebido:'aberta',no_conserto:'aberta',pronto:'retornada',devolvido:'retornada',cancelado:'cancelada'};
+  let ORD=[],COST=[],PAGOS=new Map(),pagarIds=[];
+  const hojeL=()=>new Date().toLocaleDateString('sv-SE');
+  const somaDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE');};
+  const fDc=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
+  const fBRL=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const etapaDe=o=>o.etapa||({aberta:'no_conserto',retornada:'pronto',paga:'devolvido',cancelada:'cancelado'}[o.status]||'recebido');
+  const temCusto=o=>o.tem_custo??Number(o.valor)>0;
+  const atrasado=o=>['recebido','no_conserto'].includes(etapaDe(o))&&o.data_retorno_previsto&&o.data_retorno_previsto<hojeL();
+
+  async function carregar(){
+    try{
+      const[o,c,p]=await Promise.all([db('consertos_ordens?select=*&order=created_at.desc'),db('consertos_costureiras?select=*&order=nome'),db('consertos_pagamentos?select=*&order=data_pagamento.desc')]);
+      ORD=o;COST=c;PAGOS=new Map(p.map(x=>[x.ordem_id,x]));render();
+    }catch(e){toast('Erro ao carregar consertos: '+e.message,'err');}
+  }
+  function cartao(o){
+    const et=etapaDe(o),cost=COST.find(c=>c.id===o.costureira_id),tel=(o.telefone||'').replace(/\D/g,''),b=[];
+    if(et==='recebido')b.push(`<button class="btn bg bsm" onclick="CS.mover('${o.id}','no_conserto')">Enviar p/ conserto</button>`);
+    if(et==='recebido'||et==='no_conserto')b.push(`<button class="btn bgr bsm" onclick="CS.mover('${o.id}','pronto')">Ficou pronto</button>`);
+    if(et==='pronto'){if(tel)b.push(`<button class="btn bwa bsm" onclick="CS.avisar('${o.id}')">${o.avisado_em?'Avisar de novo':'Avisar no WhatsApp'}</button>`);b.push(`<button class="btn bgr bsm" onclick="CS.mover('${o.id}','devolvido')">Devolvido</button>`);}
+    if(et!=='devolvido'&&et!=='cancelado')b.push(`<button class="btn bg bsm" onclick="CS.editar('${o.id}')">Editar</button>`);
+    const extra=[o.peca?esc(o.peca):'',esc(o.descricao||o.tipo_conserto||''),`entrou ${fDc(o.data_entrada)} · prazo ${fDc(o.data_retorno_previsto)}`,et==='pronto'&&o.avisado_em?`avisada ${fDc(o.avisado_em)}`:'',temCusto(o)?`${cost?esc(cost.nome)+' · ':''}${fBRL(o.valor)}${PAGOS.has(o.id)?' (pago)':''}`:''].filter(Boolean).join(' · ');
+    return`<div class="cs-card"><span class="cs-num">#${o.numero_ordem??''}</span><div class="cs-info"><b>${esc(o.nome_cliente)}</b> ${o.telefone?`<span style="color:var(--t3);font-size:12px">${esc(o.telefone)}</span>`:''} <span class="chip ${CHIP[et]}">${ETAPAS[et]}</span>${atrasado(o)?' <span class="chip cr">atrasado</span>':''}<div class="cs-x">${extra}</div></div><div class="cs-acts">${b.join('')}</div></div>`;
+  }
+  const lista=(id,a,v)=>{document.getElementById(id).innerHTML=a.length?a.map(cartao).join(''):`<div class="nd" style="text-align:left;padding:8px 0">${v}</div>`;};
+  function render(){
+    const ab=ORD.filter(o=>!['devolvido','cancelado'].includes(etapaDe(o))),pr=ab.filter(o=>etapaDe(o)==='pronto'),at=ab.filter(atrasado),an=ab.filter(o=>etapaDe(o)!=='pronto'&&!atrasado(o)),mes=hojeL().slice(0,7);
+    document.getElementById('cs-k-pronto').textContent=pr.length;document.getElementById('cs-k-atraso').textContent=at.length;
+    document.getElementById('cs-k-and').textContent=an.length+at.length;document.getElementById('cs-k-mes').textContent=ORD.filter(o=>(o.data_entrada||'').startsWith(mes)).length;
+    lista('cs-l-pronto',pr,'Nenhum conserto pronto esperando a cliente.');lista('cs-l-atraso',at,'Nada atrasado.');lista('cs-l-and',an,'Nenhum conserto em andamento.');
+    renderTodos();renderPag();
+  }
+  function renderTodos(){
+    const q=document.getElementById('cs-busca').value.toLowerCase().trim(),f=document.getElementById('cs-f-etapa').value;
+    lista('cs-l-todos',ORD.filter(o=>(!f||etapaDe(o)===f)&&(!q||[o.nome_cliente,o.telefone,o.peca,o.descricao,o.tipo_conserto,String(o.numero_ordem)].some(x=>String(x||'').toLowerCase().includes(q)))),'Nenhum conserto encontrado.');
+  }
+  function aba(a){['painel','todos','pag'].forEach(x=>{document.getElementById('cs-p-'+x).style.display=x===a?'':'none';document.getElementById('cs-t-'+x).classList.toggle('active',x===a);});}
+  const atualizar=(id,c)=>db('consertos_ordens?id=eq.'+id,'PATCH',{...c,updated_at:new Date().toISOString()});
+  async function mover(id,et){
+    const o=ORD.find(x=>x.id===id);if(et==='devolvido'&&!confirm(`Confirmar que ${o.nome_cliente} retirou a peça?`))return;
+    const c={etapa:et,status:PAGOS.has(id)?'paga':STATUS_LEGADO[et]};
+    if(et==='pronto')c.pronto_em=new Date().toISOString();if(et==='devolvido')c.devolvido_em=new Date().toISOString();
+    try{await atualizar(id,c);toast(ETAPAS[et]);await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function avisar(id){
+    const o=ORD.find(x=>x.id===id);let tel=(o.telefone||'').replace(/\D/g,'');if(tel.length<=11)tel='55'+tel;
+    const nome=(o.nome_cliente||'').split(' ')[0];
+    const msg=`Olá ${nome}! Aqui é do Studio Lorena Vieira. Seu conserto${o.peca?' ('+o.peca+')':''} já está pronto para retirada na loja. Te esperamos! 💛`;
+    window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`,'_blank');
+    try{await atualizar(id,{avisado_em:new Date().toISOString()});await carregar();}catch(e){}
+  }
+  function costOpts(sel){document.getElementById('cs-m-cost').innerHTML='<option value="">—</option>'+COST.filter(c=>c.ativo||c.id===sel).map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');document.getElementById('cs-m-cost').value=sel||'';}
+  function chips(){const el=document.getElementById('cs-m-chips');if(el.dataset.ok)return;el.dataset.ok=1;el.innerHTML=SERVICOS.map(s=>`<button type="button">${s}</button>`).join('');
+    el.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;const t=document.getElementById('cs-m-serv');t.value=t.value?`${t.value}, ${e.target.textContent.toLowerCase()}`:e.target.textContent;t.focus();});}
+  function preencher(o){
+    const s=(i,v)=>document.getElementById(i).value=v;
+    s('cs-m-id',o.id||'');s('cs-m-cliente',o.nome_cliente||'');s('cs-m-tel',o.telefone||'');s('cs-m-peca',o.peca||'');s('cs-m-serv',o.descricao||o.tipo_conserto||'');
+    s('cs-m-ent',o.data_entrada||hojeL());s('cs-m-prazo',o.data_retorno_previsto||somaDias(7));s('cs-m-obs',o.observacoes||'');
+    const c=o.id?temCusto(o):false;document.getElementById('cs-m-custo').checked=c;document.getElementById('cs-m-custo-w').style.display=c?'':'none';
+    s('cs-m-valor',c?String(o.valor).replace('.',','):'');costOpts(o.costureira_id);chips();
+  }
+  function novo(){document.getElementById('cs-m-tit').textContent='Novo conserto';preencher({});abrirModal('mo-cs');setTimeout(()=>document.getElementById('cs-m-cliente').focus(),50);}
+  function editar(id){const o=ORD.find(x=>x.id===id);document.getElementById('cs-m-tit').textContent=`Editar conserto #${o.numero_ordem??''}`;preencher(o);abrirModal('mo-cs');}
+  async function salvar(){
+    const v=i=>document.getElementById(i).value.trim();
+    if(!v('cs-m-cliente')||!v('cs-m-peca')||!v('cs-m-serv')||!v('cs-m-prazo')){toast('Preencha cliente, peça, o que fazer e prazo.','err');return;}
+    const custo=document.getElementById('cs-m-custo').checked,valor=custo?Number(v('cs-m-valor').replace(/\./g,'').replace(',','.'))||0:0;
+    const d={nome_cliente:v('cs-m-cliente'),telefone:v('cs-m-tel')||null,peca:v('cs-m-peca'),descricao:v('cs-m-serv'),tipo_conserto:v('cs-m-serv').slice(0,120),data_entrada:v('cs-m-ent')||hojeL(),data_retorno_previsto:v('cs-m-prazo'),observacoes:v('cs-m-obs')||null,tem_custo:custo,valor,costureira_id:custo?(document.getElementById('cs-m-cost').value||null):null};
+    const id=v('cs-m-id'),btn=document.getElementById('cs-m-btn');btn.disabled=true;
+    try{
+      if(id){await atualizar(id,d);toast('Conserto atualizado.');}
+      else{const[n]=await db('consertos_ordens','POST',{...d,etapa:'recebido',status:'aberta'});toast(`Conserto #${n.numero_ordem} registrado — anote o número na etiqueta da peça.`);}
+      fecharModal('mo-cs');await carregar();
+    }catch(e){toast('Erro ao salvar: '+e.message,'err');}
+    btn.disabled=false;
+  }
+  function renderPag(){
+    const cc=ORD.filter(o=>temCusto(o)&&etapaDe(o)!=='cancelado'),ap=cc.filter(o=>!PAGOS.has(o.id)&&['pronto','devolvido'].includes(etapaDe(o))),g={};
+    ap.forEach(o=>(g[o.costureira_id||'-']||=[]).push(o));
+    document.getElementById('cs-l-apagar').innerHTML=Object.keys(g).length?Object.entries(g).map(([cid,os])=>{const c=COST.find(x=>x.id===cid),t=os.reduce((s,o)=>s+Number(o.valor),0);
+      return`<div class="cs-card"><div class="cs-info"><b>${c?esc(c.nome):'Sem costureira'}</b>${c?.chave_pix?` <span style="color:var(--t3);font-size:12px">PIX: ${esc(c.chave_pix)}</span>`:''}<div class="cs-x">${os.map(o=>`#${o.numero_ordem} ${esc(o.nome_cliente)} (${fBRL(o.valor)})`).join(' · ')}</div></div><b style="font-family:var(--mono)">${fBRL(t)}</b><button class="btn bgr bsm" onclick="CS.pagar('${os.map(o=>o.id).join(',')}')">Pagar</button></div>`;}).join(''):'<div class="nd" style="text-align:left;padding:8px 0">Nada a pagar.</div>';
+    const pg=cc.filter(o=>PAGOS.has(o.id)).sort((a,b)=>(PAGOS.get(b.id).data_pagamento||'').localeCompare(PAGOS.get(a.id).data_pagamento||'')).slice(0,50);
+    document.getElementById('cs-l-pagos').innerHTML=pg.length?`<div class="card0"><div class="tw"><table style="min-width:600px"><thead><tr><th>Nº</th><th>Cliente</th><th>Costureira</th><th>Pago em</th><th>Valor</th></tr></thead><tbody>${pg.map(o=>{const p=PAGOS.get(o.id),c=COST.find(x=>x.id===o.costureira_id);return`<tr><td>#${o.numero_ordem}</td><td>${esc(o.nome_cliente)}</td><td>${c?esc(c.nome):'—'}</td><td>${fDc(p.data_pagamento)} · ${esc(p.forma_pagamento||'')}</td><td>${fBRL(p.valor_pago)}</td></tr>`;}).join('')}</tbody></table></div></div>`:'<div class="nd" style="text-align:left;padding:8px 0">Nenhum pagamento registrado.</div>';
+    document.getElementById('cs-l-cost').innerHTML=COST.length?COST.map(c=>`<div class="cs-card"><div class="cs-info"><b>${esc(c.nome)}</b><div class="cs-x">${esc(c.telefone||'')}${c.chave_pix?' · PIX '+esc(c.chave_pix):''}${c.ativo?'':' · inativa'}</div></div><div class="cs-acts"><button class="btn bg bsm" onclick="CS.costureira('${c.id}')">Editar</button><button class="btn bg bsm" onclick="CS.ativar('${c.id}',${!c.ativo})">${c.ativo?'Desativar':'Ativar'}</button></div></div>`).join(''):'<div class="nd" style="text-align:left;padding:8px 0">Nenhuma costureira cadastrada.</div>';
+  }
+  function pagar(ids){pagarIds=ids.split(',');const t=pagarIds.reduce((s,id)=>s+Number(ORD.find(o=>o.id===id).valor),0);document.getElementById('cs-p-res').textContent=`${pagarIds.length} conserto(s) · total ${fBRL(t)}`;document.getElementById('cs-p-data').value=hojeL();abrirModal('mo-cs-pag');}
+  async function confirmarPag(){
+    const data=document.getElementById('cs-p-data').value,forma=document.getElementById('cs-p-forma').value;
+    try{for(const id of pagarIds){const o=ORD.find(x=>x.id===id);await db('consertos_pagamentos','POST',{ordem_id:id,valor_pago:o.valor,data_pagamento:data,forma_pagamento:forma});await atualizar(id,{status:'paga'});}
+      toast('Pagamento registrado.');fecharModal('mo-cs-pag');await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  function costureira(id){const c=COST.find(x=>x.id===id)||{};['id','nome','tel','pix'].forEach(k=>document.getElementById('cs-c-'+k).value=({id:c.id,nome:c.nome,tel:c.telefone,pix:c.chave_pix})[k]||'');abrirModal('mo-cs-cost');}
+  async function salvarCost(){
+    const id=document.getElementById('cs-c-id').value,d={nome:document.getElementById('cs-c-nome').value.trim(),telefone:document.getElementById('cs-c-tel').value.trim()||null,chave_pix:document.getElementById('cs-c-pix').value.trim()||null};
+    if(!d.nome){toast('Informe o nome.','err');return;}
+    try{if(id)await db('consertos_costureiras?id=eq.'+id,'PATCH',d);else await db('consertos_costureiras','POST',{...d,ativo:true});fecharModal('mo-cs-cost');await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function ativar(id,ativo){try{await db('consertos_costureiras?id=eq.'+id,'PATCH',{ativo});await carregar();}catch(e){toast('Erro: '+e.message,'err');}}
+  return{carregar,render,renderTodos,aba,mover,avisar,novo,editar,salvar,pagar,confirmarPag,costureira,salvarCost,ativar};
+})();

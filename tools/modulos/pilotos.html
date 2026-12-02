@@ -1,0 +1,255 @@
+<!--CSS-->
+.refchip{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:500;color:#E3C566;background:rgba(212,178,76,.10);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.pl-nome{font-size:15px;font-weight:500;color:#FFFFFF;margin:8px 0 4px;cursor:pointer}
+.pl-meta{font-size:12px;color:var(--t3)}
+.pl-meta.parada{color:var(--yw)}
+.pl-top{display:flex;align-items:center;gap:8px}
+.pl-rod{margin-left:auto;font-size:11px;color:var(--t3);display:flex;align-items:center;gap:6px}
+.pl-dot{width:8px;height:8px;border-radius:4px;background:var(--gn)}
+.pl-dot.parada{background:var(--yw)}.pl-dot.fim{background:#52525B}
+.pl-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pl-view{display:flex;gap:2px;background:var(--s2);border-radius:8px;padding:3px}
+.pl-view button{height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--t2);font-family:inherit;font-size:13px;cursor:pointer}
+.pl-view button.on{background:var(--s1);color:var(--tx)}
+.pl-linha{display:grid;grid-template-columns:96px minmax(140px,220px) minmax(0,1fr) 64px 56px 140px;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--bd);cursor:pointer}
+.pl-linha:hover{background:rgba(255,255,255,.02)}
+.pl-linha.hd{cursor:default;font-size:12px;color:var(--t2);background:none}
+.pl-segs{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.pl-seg{height:20px;border-radius:4px;font-family:var(--mono);font-size:11px;display:flex;align-items:center;padding:0 6px;white-space:nowrap;box-sizing:border-box}
+.pl-seg.p{background:var(--yw);color:#111113}
+.pl-seg.r{background:var(--s3);color:var(--t2)}
+.pl-seg.atual{background:transparent;border:1.5px dashed var(--yw);color:var(--yw)}
+.pl-seg.r.atual{border-color:var(--t2);color:var(--t2)}
+.pl-ev{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.pl-ev:last-child{border-bottom:0}
+.pl-ev input[type=date]{background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--tx);height:30px;padding:0 6px;font-family:inherit}
+<!--PAGE-->
+<div id="pg-pilotos" style="display:none">
+  <div class="sh">
+    <div><div class="st">Pilotos</div><div class="ss" id="pl-sub">Da modelista à aprovação</div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="pl-view"><button id="pl-v-quadro" class="on" onclick="PL.vista('quadro')">Quadro</button><button id="pl-v-linha" onclick="PL.vista('linha')">Linha do tempo</button></div>
+      <div class="flt" style="margin:0"><select id="pl-per" onchange="PL.render()"><option value="">Todo o período</option></select></div>
+      <button class="btn by" onclick="PL.novo()">+ Novo modelo</button>
+    </div>
+  </div>
+  <div class="stats" id="pl-stats"></div>
+  <div id="pl-quadro" class="kb-board"></div>
+  <div id="pl-linha" class="card0" style="display:none;overflow-x:auto"></div>
+</div>
+<!--MODALS-->
+<div class="mo" id="mo-pl-novo"><div class="md">
+  <div class="md-t" id="pl-n-tit">Novo modelo</div>
+  <input type="hidden" id="pl-n-id">
+  <div class="fg">
+    <div class="fi"><label>Referência *</label><input type="text" id="pl-n-ref" inputmode="numeric" placeholder="3745"></div>
+    <div class="fi"><label>Nome do modelo *</label><input type="text" id="pl-n-nome" placeholder="VESTIDO LUNA"></div>
+    <div class="fi"><label>Tipo de peça</label><input type="text" id="pl-n-tipo" placeholder="VESTIDO"></div>
+    <div class="fi"><label>Coleção</label><input type="text" id="pl-n-col" placeholder="JANEIRO 2027"></div>
+    <div class="fi"><label>Modelista</label><input type="text" id="pl-n-modelista"></div>
+    <div class="fi"><label>Pilotista</label><input type="text" id="pl-n-pilotista"></div>
+    <div class="fi" id="pl-n-data-w"><label>Modelista entregou em *</label><input type="date" id="pl-n-data"></div>
+  </div>
+  <div class="fi" style="margin-top:12px"><label>Observações</label><textarea id="pl-n-obs"></textarea></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-pl-novo')">Cancelar</button><button class="btn by" id="pl-n-btn" onclick="PL.salvarNovo()">Salvar</button></div>
+</div></div>
+<div class="mo" id="mo-pl-acao"><div class="md" style="max-width:440px">
+  <div class="md-t" id="pl-a-tit"></div>
+  <div class="ss" id="pl-a-mod" style="margin:-10px 0 16px"></div>
+  <div class="fi"><label>Data *</label><input type="date" id="pl-a-data"></div>
+  <div class="fi" style="margin-top:12px"><label id="pl-a-obs-l">Observação</label><textarea id="pl-a-obs"></textarea></div>
+  <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-pl-acao')">Cancelar</button><button class="btn by" id="pl-a-btn" onclick="PL.confirmar()">Confirmar</button></div>
+</div></div>
+<div class="mo" id="mo-pl-det"><div class="md">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><span class="refchip" id="pl-d-ref"></span><span class="ss" id="pl-d-st" style="margin:0"></span></div>
+  <div class="md-t" id="pl-d-nome" style="margin-bottom:6px"></div>
+  <div class="ss" id="pl-d-info" style="margin:0 0 16px"></div>
+  <div class="stats" id="pl-d-tempos" style="margin-bottom:16px"></div>
+  <div style="font-size:13px;font-weight:500;margin-bottom:6px">Histórico <span class="ss" style="display:inline">· corrija a data se foi lançada atrasada</span></div>
+  <div id="pl-d-ev"></div>
+  <div class="md-f" style="justify-content:space-between;flex-wrap:wrap">
+    <div style="display:flex;gap:8px"><button class="btn br bsm" onclick="PL.excluir()">Excluir modelo</button><button class="btn bg bsm" id="pl-d-desf" onclick="PL.desfazer()">Desfazer último passo</button></div>
+    <div style="display:flex;gap:8px"><button class="btn bg" onclick="PL.editar()">Editar dados</button><button class="btn by" onclick="fecharModal('mo-pl-det')">Fechar</button></div>
+  </div>
+</div></div>
+<!--SCRIPT-->
+// ===== PILOTOS =====
+const PL=(()=>{
+  const LIMITE_PARADA=5; // dias na mesma etapa para acender o alerta
+  const ROT={pilotista:'Na pilotista',prova:'Em prova',aprovado:'Aprovado',reprovado:'Reprovado'};
+  const hojeL=()=>new Date().toLocaleDateString('sv-SE');
+  const dias=(a,b)=>Math.max(0,Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5));
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fDc=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'—';
+  const n1=v=>v==null?'—':v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  let MODS=[],EVS={},vis='quadro',acaoAtual=null,detId=null;
+
+  async function carregar(){
+    try{
+      const[m,e]=await Promise.all([db('pilotos?select=*&order=created_at.desc'),db('piloto_eventos?select=*&order=data.asc,created_at.asc')]);
+      MODS=m;EVS={};e.forEach(x=>(EVS[x.piloto_id]||=[]).push(x));
+      periodos();render();
+    }catch(err){toast('Erro ao carregar pilotos: '+err.message,'err');}
+  }
+  function periodos(){
+    const sel=document.getElementById('pl-per'),atual=sel.value;
+    const meses=[...new Set(MODS.filter(m=>m.data_fim).map(m=>m.data_fim.slice(0,7)))].sort().reverse();
+    sel.innerHTML='<option value="">Todo o período</option>'+meses.map(m=>`<option value="${m}">Finalizados em ${new Date(m+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`).join('');
+    sel.value=meses.includes(atual)?atual:'';
+  }
+  // Intervalos de cada etapa, a partir do histórico
+  function intervalos(m){
+    const ev=EVS[m.id]||[],out=[];
+    for(let i=0;i<ev.length;i++){
+      const e=ev[i],prox=ev[i+1];
+      if(e.tipo==='entrega'||e.tipo==='ajuste')out.push({etapa:'p',rod:e.rodada,ini:e.data,fim:prox?prox.data:null});
+      else if(e.tipo==='prova')out.push({etapa:'r',rod:e.rodada,ini:e.data,fim:prox?prox.data:null,res:prox?prox.tipo:null});
+    }
+    return out.map(x=>({...x,d:dias(x.ini,x.fim||hojeL()),atual:!x.fim&&['pilotista','prova'].includes(m.status)}));
+  }
+  const inicioEtapa=m=>{const ev=EVS[m.id]||[];return ev.length?ev[ev.length-1].data:m.data_entrega;};
+  const parada=m=>['pilotista','prova'].includes(m.status)&&dias(inicioEtapa(m),hojeL())>=LIMITE_PARADA;
+  const fimOk=m=>{const p=document.getElementById('pl-per').value;return !p||(m.data_fim||'').startsWith(p);};
+
+  function render(){
+    const ativos=MODS.filter(m=>['pilotista','prova'].includes(m.status));
+    const fins=MODS.filter(m=>['aprovado','reprovado'].includes(m.status)&&fimOk(m));
+    const aprov=fins.filter(m=>m.status==='aprovado');
+    const ints=MODS.filter(m=>fimOk(m)||!m.data_fim).flatMap(intervalos).filter(x=>x.fim);
+    const med=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+    const st=[
+      ['Em andamento',ativos.length,`${ativos.filter(m=>m.status==='pilotista').length} na pilotista · ${ativos.filter(m=>m.status==='prova').length} em prova`,'var(--tx)'],
+      ['Aprovados de primeira',pct(aprov.filter(m=>m.rodada===1).length,fins.length),`${aprov.filter(m=>m.rodada===1).length} de ${fins.length} finalizados`,'var(--yw)'],
+      ['Precisaram de ajuste',pct(fins.filter(m=>m.rodada>1).length,fins.length),`média de ${n1(med(fins.map(m=>m.rodada)))} rodada(s)`,'var(--tx)'],
+      ['Reprovados',pct(fins.length-aprov.length,fins.length),`${fins.length-aprov.length} de ${fins.length}`,'var(--tx)'],
+      ['Tempo até aprovar',aprov.length?n1(med(aprov.map(m=>dias(m.data_entrega,m.data_fim))))+' dias':'—','da entrega da modelista','var(--tx)'],
+      ['Na pilotista, por rodada',ints.some(x=>x.etapa==='p')?n1(med(ints.filter(x=>x.etapa==='p').map(x=>x.d)))+' dias':'—',`esperando prova: ${ints.some(x=>x.etapa==='r')?n1(med(ints.filter(x=>x.etapa==='r').map(x=>x.d)))+' dias':'—'}`,'var(--tx)'],
+    ];
+    document.getElementById('pl-stats').innerHTML=st.map(s=>`<div class="stat"><div class="sl">${s[0]}</div><div class="sv" style="color:${s[3]}">${s[1]}</div><div class="ss">${s[2]}</div></div>`).join('');
+    document.getElementById('pl-sub').textContent=`${ativos.length} em andamento · alerta após ${LIMITE_PARADA} dias parada`;
+    vis==='quadro'?quadro(ativos,fins):linha(ativos,fins);
+  }
+  function card(m){
+    const fim=!['pilotista','prova'].includes(m.status),pr=parada(m);
+    let meta;
+    if(m.status==='pilotista'){const d=dias(inicioEtapa(m),hojeL());meta=`${pr?'parada ':''}há ${d} dia${d===1?'':'s'} na pilotista`;}
+    else if(m.status==='prova'){const d=dias(inicioEtapa(m),hojeL());meta=`aguardando prova há ${d} dia${d===1?'':'s'}`;}
+    else meta=`${dias(m.data_entrega,m.data_fim)} dias no total · ${fDc(m.data_fim)}`;
+    const ult=(EVS[m.id]||[]).slice(-1)[0];
+    if(m.status==='pilotista'&&ult?.tipo==='ajuste'&&ult.obs)meta+=` · ajuste: ${esc(ult.obs)}`;
+    let acts='';
+    if(m.status==='pilotista')acts=`<button class="btn bg bsm" onclick="PL.acao('${m.id}','prova')">Enviar para prova</button>`;
+    if(m.status==='prova')acts=`<button class="btn bgr bsm" onclick="PL.acao('${m.id}','aprovado')">Aprovar</button><button class="btn bor bsm" onclick="PL.acao('${m.id}','ajuste')">Ajuste</button><button class="btn br bsm" onclick="PL.acao('${m.id}','reprovado')">Reprovar</button>`;
+    return`<div class="kb-card"><div class="pl-top"><span class="refchip">REF ${esc(m.ref)}</span><span class="pl-rod"><span class="pl-dot ${fim?'fim':pr?'parada':''}"></span>${fim?m.rodada+(m.rodada>1?' rodadas':' rodada'):m.rodada+'ª rodada'}</span></div>
+      <div class="pl-nome" onclick="PL.det('${m.id}')">${esc(m.nome)}</div><div class="pl-meta ${pr?'parada':''}">${meta}</div>${acts?`<div class="pl-acts">${acts}</div>`:''}</div>`;
+  }
+  function quadro(ativos,fins){
+    const cols=[['Na pilotista',ativos.filter(m=>m.status==='pilotista').sort((a,b)=>inicioEtapa(a).localeCompare(inicioEtapa(b)))],['Em prova',ativos.filter(m=>m.status==='prova')],['Aprovados',fins.filter(m=>m.status==='aprovado').sort((a,b)=>b.data_fim.localeCompare(a.data_fim))],['Reprovados',fins.filter(m=>m.status==='reprovado')]];
+    document.getElementById('pl-quadro').innerHTML=cols.map(([n,a])=>`<div class="kb-col"><div class="kb-col-hd">${n}<span class="kb-cnt">${a.length}</span></div><div class="kb-col-body">${a.length?a.map(card).join(''):'<div class="kb-empty">Nenhum</div>'}</div></div>`).join('');
+  }
+  function linha(ativos,fins){
+    const lista=[...ativos,...fins];
+    const seg=x=>x.etapa==='p'?`<div class="pl-seg p${x.atual?' atual':''}" style="width:${Math.max(28,x.d*14)}px" title="Na pilotista, ${x.rod}ª rodada">${x.d}d</div>`
+      :`<div class="pl-seg r${x.atual?' atual':''}" title="Prova">${x.atual?'aguard.':({ajuste:'ajuste',aprovado:'aprovada',reprovado:'reprov.'}[x.res]||'prova')}${x.d?' '+x.d+'d':''}</div>`;
+    const sit=m=>m.status==='pilotista'?(parada(m)?`<span style="color:var(--yw)">Parada há ${dias(inicioEtapa(m),hojeL())} dias</span>`:'Na pilotista'):m.status==='prova'?'Em prova':m.status==='aprovado'?`<span style="color:var(--yw)">Aprovado ${fDc(m.data_fim)}</span>`:`Reprovado ${fDc(m.data_fim)}`;
+    document.getElementById('pl-linha').innerHTML=`<div style="min-width:900px"><div class="pl-linha hd"><span>Ref</span><span>Modelo</span><span>Linha do tempo</span><span style="text-align:right">Rodadas</span><span style="text-align:right">Dias</span><span>Situação</span></div>${
+      lista.length?lista.map(m=>`<div class="pl-linha" onclick="PL.det('${m.id}')"><span><span class="refchip">${esc(m.ref)}</span></span><span style="font-weight:500;color:#fff">${esc(m.nome)}</span><div class="pl-segs">${intervalos(m).map(seg).join('')}</div><span style="text-align:right;font-family:var(--mono)">${m.rodada}</span><span style="text-align:right;font-family:var(--mono)">${dias(m.data_entrega,m.data_fim||hojeL())}</span><span style="font-size:13px">${sit(m)}</span></div>`).join(''):'<div class="nd">Nenhum modelo</div>'
+    }<div style="display:flex;gap:20px;padding:12px 16px;font-size:12px;color:var(--t2)"><span style="display:flex;align-items:center;gap:6px"><span class="pl-seg p" style="width:14px;padding:0"></span>Na pilotista</span><span style="display:flex;align-items:center;gap:6px"><span class="pl-seg r" style="width:14px;padding:0"></span>Prova</span><span style="display:flex;align-items:center;gap:6px"><span class="pl-seg p atual" style="width:14px;padding:0"></span>Etapa atual</span></div></div>`;
+  }
+  function vista(v){vis=v;document.getElementById('pl-v-quadro').classList.toggle('on',v==='quadro');document.getElementById('pl-v-linha').classList.toggle('on',v==='linha');
+    document.getElementById('pl-quadro').style.display=v==='quadro'?'':'none';document.getElementById('pl-linha').style.display=v==='linha'?'':'none';
+    try{localStorage.setItem('lv_pl_vista',v)}catch(e){} render();}
+  try{if(localStorage.getItem('lv_pl_vista')==='linha')setTimeout(()=>vista('linha'),0)}catch(e){}
+
+  const campos=['ref','nome','tipo','col','modelista','pilotista','obs'];
+  function novo(){
+    document.getElementById('pl-n-tit').textContent='Novo modelo';document.getElementById('pl-n-id').value='';
+    campos.forEach(c=>document.getElementById('pl-n-'+c).value='');
+    document.getElementById('pl-n-data').value=hojeL();document.getElementById('pl-n-data-w').style.display='';
+    abrirModal('mo-pl-novo');setTimeout(()=>document.getElementById('pl-n-ref').focus(),50);
+  }
+  function editar(){
+    const m=MODS.find(x=>x.id===detId);fecharModal('mo-pl-det');
+    document.getElementById('pl-n-tit').textContent='Editar modelo';document.getElementById('pl-n-id').value=m.id;
+    const v={ref:m.ref,nome:m.nome,tipo:m.tipo_peca,col:m.colecao,modelista:m.modelista,pilotista:m.pilotista,obs:m.obs};
+    campos.forEach(c=>document.getElementById('pl-n-'+c).value=v[c]||'');
+    document.getElementById('pl-n-data-w').style.display='none';abrirModal('mo-pl-novo');
+  }
+  async function salvarNovo(){
+    const g=c=>document.getElementById('pl-n-'+c).value.trim(),up=c=>g(c).toUpperCase()||null;
+    if(!g('ref')||!g('nome')){toast('Preencha referência e nome.','err');return;}
+    const dados={ref:g('ref'),nome:up('nome'),tipo_peca:up('tipo'),colecao:up('col'),modelista:up('modelista'),pilotista:up('pilotista'),obs:g('obs')||null};
+    const id=g('id'),btn=document.getElementById('pl-n-btn');btn.disabled=true;
+    try{
+      if(id){await db('pilotos?id=eq.'+id,'PATCH',dados);toast('Modelo atualizado.');}
+      else{
+        if(MODS.some(m=>m.ref===dados.ref&&['pilotista','prova'].includes(m.status))&&!confirm(`Já existe uma piloto em andamento da REF ${dados.ref}. Criar outra mesmo assim?`)){btn.disabled=false;return;}
+        const data=g('data');if(!data){toast('Informe a data.','err');btn.disabled=false;return;}
+        const[m]=await db('pilotos','POST',{...dados,data_entrega:data,status:'pilotista',rodada:1});
+        await db('piloto_eventos','POST',{piloto_id:m.id,tipo:'entrega',data,rodada:1});
+        toast('Modelo enviado para a pilotista.');
+      }
+      fecharModal('mo-pl-novo');await carregar();
+    }catch(e){toast('Erro: '+e.message,'err');}
+    btn.disabled=false;
+  }
+  const TIT={prova:['Enviar para prova','Observação'],aprovado:['Aprovar modelo','Observação'],ajuste:['Precisa de ajuste','O que ajustar *'],reprovado:['Reprovar modelo','Motivo']};
+  function acao(id,tipo){
+    const m=MODS.find(x=>x.id===id);acaoAtual={id,tipo};
+    document.getElementById('pl-a-tit').textContent=TIT[tipo][0];document.getElementById('pl-a-obs-l').textContent=TIT[tipo][1];
+    document.getElementById('pl-a-mod').textContent=`REF ${m.ref} · ${m.nome} · ${m.rodada}ª rodada`;
+    document.getElementById('pl-a-data').value=hojeL();document.getElementById('pl-a-obs').value='';abrirModal('mo-pl-acao');
+  }
+  async function confirmar(){
+    const m=MODS.find(x=>x.id===acaoAtual.id),t=acaoAtual.tipo,data=document.getElementById('pl-a-data').value,obs=document.getElementById('pl-a-obs').value.trim();
+    if(!data){toast('Informe a data.','err');return;}
+    if(data<inicioEtapa(m)){toast(`A data não pode ser antes de ${fD(inicioEtapa(m))}, quando começou esta etapa.`,'err');return;}
+    if(t==='ajuste'&&!obs){toast('Descreva o que precisa ajustar.','err');return;}
+    const btn=document.getElementById('pl-a-btn');btn.disabled=true;
+    const rod=t==='ajuste'?m.rodada+1:m.rodada;
+    const patch=t==='prova'?{status:'prova'}:t==='ajuste'?{status:'pilotista',rodada:rod}:{status:t,data_fim:data};
+    try{
+      await db('piloto_eventos','POST',{piloto_id:m.id,tipo:t,data,rodada:rod,obs:obs||null});
+      await db('pilotos?id=eq.'+m.id,'PATCH',patch);
+      toast({prova:'Enviado para prova.',ajuste:`Voltou para a pilotista — ${rod}ª rodada.`,aprovado:'Modelo aprovado.',reprovado:'Modelo reprovado.'}[t]);
+      fecharModal('mo-pl-acao');await carregar();
+    }catch(e){toast('Erro: '+e.message,'err');}
+    btn.disabled=false;
+  }
+  const NOMEV={entrega:'Modelista entregou → pilotista',prova:'Enviado para prova',ajuste:'Prova: precisa de ajuste → volta para a pilotista',aprovado:'Prova: aprovado',reprovado:'Prova: reprovado'};
+  function det(id){
+    detId=id;const m=MODS.find(x=>x.id===id),ev=EVS[id]||[],ints=intervalos(m);
+    document.getElementById('pl-d-ref').textContent='REF '+m.ref;document.getElementById('pl-d-nome').textContent=m.nome;
+    document.getElementById('pl-d-st').textContent=ROT[m.status]+(m.status==='pilotista'||m.status==='prova'?` · ${m.rodada}ª rodada`:'');
+    document.getElementById('pl-d-info').textContent=[m.tipo_peca,m.colecao,m.modelista&&'Modelista: '+m.modelista,m.pilotista&&'Pilotista: '+m.pilotista,m.obs].filter(Boolean).join(' · ')||'Sem outros dados';
+    const sp=ints.filter(x=>x.etapa==='p').reduce((s,x)=>s+x.d,0),sr=ints.filter(x=>x.etapa==='r').reduce((s,x)=>s+x.d,0);
+    document.getElementById('pl-d-tempos').innerHTML=[['Total',dias(m.data_entrega,m.data_fim||hojeL())+' dias'],['Na pilotista',sp+' dias'],['Em prova',sr+' dias'],['Rodadas',m.rodada]].map(s=>`<div class="stat"><div class="sl">${s[0]}</div><div class="sv">${s[1]}</div></div>`).join('');
+    document.getElementById('pl-d-ev').innerHTML=ev.map(e=>`<div class="pl-ev"><input type="date" value="${e.data}" onchange="PL.mudarData('${e.id}',this.value)"><div style="flex:1"><div>${NOMEV[e.tipo]}</div>${e.obs?`<div class="ss" style="margin:2px 0 0">${esc(e.obs)}</div>`:''}</div><span class="ss" style="margin:0">${e.rodada}ª rodada</span></div>`).join('');
+    document.getElementById('pl-d-desf').style.display=ev.length>1?'':'none';
+    abrirModal('mo-pl-det');
+  }
+  async function mudarData(evId,data){
+    const m=MODS.find(x=>x.id===detId),ev=EVS[detId],i=ev.findIndex(e=>e.id===evId);
+    if(!data||(i>0&&data<ev[i-1].data)||(i<ev.length-1&&data>ev[i+1].data)){toast('A data precisa ficar entre o passo anterior e o seguinte.','err');det(detId);return;}
+    try{
+      await db('piloto_eventos?id=eq.'+evId,'PATCH',{data});
+      if(ev[i].tipo==='entrega')await db('pilotos?id=eq.'+m.id,'PATCH',{data_entrega:data});
+      if(['aprovado','reprovado'].includes(ev[i].tipo))await db('pilotos?id=eq.'+m.id,'PATCH',{data_fim:data});
+      toast('Data corrigida.');await carregar();det(detId);
+    }catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function desfazer(){
+    const m=MODS.find(x=>x.id===detId),ev=EVS[detId],u=ev[ev.length-1];
+    if(!confirm(`Desfazer "${NOMEV[u.tipo]}" de ${fD(u.data)}?`))return;
+    const patch=u.tipo==='prova'?{status:'pilotista'}:u.tipo==='ajuste'?{status:'prova',rodada:m.rodada-1}:{status:'prova',data_fim:null};
+    try{await db('piloto_eventos?id=eq.'+u.id,'DELETE');await db('pilotos?id=eq.'+m.id,'PATCH',patch);toast('Passo desfeito.');await carregar();det(detId);}
+    catch(e){toast('Erro: '+e.message,'err');}
+  }
+  async function excluir(){
+    const m=MODS.find(x=>x.id===detId);
+    if(!confirm(`Excluir REF ${m.ref} ${m.nome} e todo o histórico? Não dá para desfazer.`))return;
+    try{await db('pilotos?id=eq.'+m.id,'DELETE');fecharModal('mo-pl-det');toast('Modelo excluído.');await carregar();}catch(e){toast('Erro: '+e.message,'err');}
+  }
+  return{carregar,render,vista,novo,editar,salvarNovo,acao,confirmar,det,mudarData,desfazer,excluir};
+})();
