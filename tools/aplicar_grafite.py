@@ -1,10 +1,11 @@
-"""Gera novo/index.html (visual Grafite) a partir de index.html.
+"""Gera index.html (visual Grafite + Pilotos + Consertos) a partir de tools/base/index.html.
+Para mudar algo do sistema antigo, edite tools/base/index.html e rode este script.
 Só mexe em aparência: CSS, menu e emojis. Uso: python3 tools/aplicar_grafite.py
 """
 import re, pathlib
 
 raiz = pathlib.Path(__file__).resolve().parent.parent
-t = (raiz / "index.html").read_text(encoding="utf8")
+t = (raiz / "tools" / "base" / "index.html").read_text(encoding="utf8")
 
 def troca(velho, novo, conta=None):
     global t
@@ -156,6 +157,5 @@ for nome in ["pilotos", "consertos"]:
     k = t.rindex("</script>"); t = t[:k] + partes["SCRIPT"] + t[k:]
 troca("kanban:loadKanban", "kanban:loadKanban,pilotos:()=>PL.carregar(),consertos:()=>CS.carregar()", 1)
 
-(raiz / "novo").mkdir(exist_ok=True)
-(raiz / "novo" / "index.html").write_text(t, encoding="utf8")
-print("novo/index.html gerado")
+(raiz / "index.html").write_text(t, encoding="utf8")
+print("index.html gerado")
