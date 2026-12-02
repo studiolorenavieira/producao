@@ -111,8 +111,17 @@ body.menu-mini .side-top{justify-content:center}
 .sv{font-weight:500}
 .chip{border-radius:6px}
 .login-err:empty{display:none}
-.login-brand{color:var(--tx);font-weight:600;font-size:20px}
-.login-brand span{color:var(--t3);font-weight:400}
+/* login: painel branco com a logo preta */
+.login-screen.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;align-items:stretch;justify-content:stretch}
+.login-marca{background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px}
+.login-marca img{width:min(320px,70%);height:auto}
+.login-marca span{font-size:13px;color:#6B6B70}
+.login-lado{display:flex;align-items:center;justify-content:center;padding:32px}
+.login-lado .login-box{background:transparent;border:0;padding:0;max-width:340px}
+.login-titulo{font-size:24px;font-weight:500;letter-spacing:-.01em;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--t3);margin-bottom:28px}
+.side .brand img{display:block;width:148px;height:auto}
+@media(max-width:720px){.login-screen.show{grid-template-columns:1fr;grid-template-rows:180px 1fr}.login-lado{align-items:flex-start}}
 .md-t{color:var(--tx);font-weight:500;font-size:17px}
 .login-box,.md{border-radius:16px}
 .fi input,.fi select,.fi textarea{background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:13px;height:36px;padding:0 10px;outline:none;box-sizing:border-box;width:100%}
@@ -132,8 +141,13 @@ try{if(localStorage.getItem('lv_menu')==='mini')document.body.classList.add('men
 k = t.rindex("</script>")
 t = t[:k] + JS_MENU + t[k:]
 
-troca('<div class="login-brand">PRODUÇÃO</div>', '<div class="login-brand">Lorena Vieira <span>· produção</span></div>', 1)
-troca('<div class="login-sub">gestão de confecção — Lorena Vieira</div>', '<div class="login-sub">Gestão de confecção</div>', 1)
+# login: painel branco com a logo preta + formulário no escuro
+troca('<div class="login-brand">PRODUÇÃO</div>', '<div class="login-titulo">Entrar</div>', 1)
+troca('<div class="login-sub">gestão de confecção — Lorena Vieira</div>', '<div class="login-sub">Use seu e-mail e senha da produção</div>', 1)
+troca('<div class="login-screen show" id="login-screen">\n  <div class="login-box">',
+      '<div class="login-screen show" id="login-screen">\n  <div class="login-marca"><img src="assets/logo-preta.png" alt="Lorena Vieira"><span>Gestão de produção</span></div>\n  <div class="login-lado"><div class="login-box">', 1)
+troca('\n  </div>\n</div>\n<aside class="side"', '\n  </div></div>\n</div>\n<aside class="side"', 1)
+troca('<div class="brand">Lorena Vieira <span>· produção</span></div>', '<div class="brand"><img src="assets/logo-branca.png" alt="Lorena Vieira"></div>', 1)
 
 # ---------- emojis ----------
 IC = lambda d: f'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="{d}"/></svg>'

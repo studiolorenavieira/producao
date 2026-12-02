@@ -171,8 +171,17 @@ body.menu-mini .side-top{justify-content:center}
 .sv{font-weight:500}
 .chip{border-radius:6px}
 .login-err:empty{display:none}
-.login-brand{color:var(--tx);font-weight:600;font-size:20px}
-.login-brand span{color:var(--t3);font-weight:400}
+/* login: painel branco com a logo preta */
+.login-screen.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;align-items:stretch;justify-content:stretch}
+.login-marca{background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px}
+.login-marca img{width:min(320px,70%);height:auto}
+.login-marca span{font-size:13px;color:#6B6B70}
+.login-lado{display:flex;align-items:center;justify-content:center;padding:32px}
+.login-lado .login-box{background:transparent;border:0;padding:0;max-width:340px}
+.login-titulo{font-size:24px;font-weight:500;letter-spacing:-.01em;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--t3);margin-bottom:28px}
+.side .brand img{display:block;width:148px;height:auto}
+@media(max-width:720px){.login-screen.show{grid-template-columns:1fr;grid-template-rows:180px 1fr}.login-lado{align-items:flex-start}}
 .md-t{color:var(--tx);font-weight:500;font-size:17px}
 .login-box,.md{border-radius:16px}
 .fi input,.fi select,.fi textarea{background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'Geist',system-ui,sans-serif;font-size:13px;height:36px;padding:0 10px;outline:none;box-sizing:border-box;width:100%}
@@ -223,9 +232,10 @@ td,.num{font-variant-numeric:tabular-nums}
 
 <!-- TELA DE LOGIN -->
 <div class="login-screen show" id="login-screen">
-  <div class="login-box">
-    <div class="login-brand">Lorena Vieira <span>· produção</span></div>
-    <div class="login-sub">Gestão de confecção</div>
+  <div class="login-marca"><img src="assets/logo-preta.png" alt="Lorena Vieira"><span>Gestão de produção</span></div>
+  <div class="login-lado"><div class="login-box">
+    <div class="login-titulo">Entrar</div>
+    <div class="login-sub">Use seu e-mail e senha da produção</div>
     <div class="fi" style="margin-bottom:12px">
       <label>Email</label>
       <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="email">
@@ -236,10 +246,10 @@ td,.num{font-variant-numeric:tabular-nums}
     </div>
     <div class="login-err" id="login-err"></div>
     <button class="btn by" style="width:100%;margin-top:16px;padding:11px" onclick="fazerLogin()" id="btn-login">Entrar</button>
-  </div>
+  </div></div>
 </div>
 <aside class="side" id="side">
-  <div class="side-top"><div class="brand">Lorena Vieira <span>· produção</span></div><button class="side-tg" onclick="toggleMenu()" aria-label="Recolher ou abrir menu" title="Recolher ou abrir menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"/></svg></button></div>
+  <div class="side-top"><div class="brand"><img src="assets/logo-branca.png" alt="Lorena Vieira"></div><button class="side-tg" onclick="toggleMenu()" aria-label="Recolher ou abrir menu" title="Recolher ou abrir menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18"/></svg></button></div>
   <div class="side-g">Produção</div>
   <nav class="side-nav"><button class="nb active" onclick="P('dash')" title="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span>Dashboard</span></button><button class="nb" onclick="P('pilotos')" title="Pilotos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg><span>Pilotos</span></button><button class="nb" onclick="P('cortes')" title="Cortes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><span>Cortes</span></button><button class="nb" onclick="P('faccoes')" title="Facções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20V8l6 4V8l6 4V4h8v16zM17 16h1M12 16h1M7 16h1"/></svg><span>Facções</span></button><button class="nb" onclick="P('acabamentos')" title="Acabamento"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/></svg><span>Acabamento</span></button><button class="nb" onclick="P('kanban')" title="Kanban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18"/></svg><span>Kanban</span></button></nav>
   <div class="side-g">Gestão</div>
