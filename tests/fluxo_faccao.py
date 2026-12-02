@@ -58,7 +58,7 @@ with sync_playwright() as p:
     retorno(10)
     assert lote["status"] == "Em Produção", lote["status"]
     pagar()
-    assert lote["status"] == "Em Produção", "depois de pagar 10 de 20 o lote devia continuar com a facção: " + lote["status"]
+    assert lote["status"] == "Em Produção / Pag. Parcial", "depois de pagar 10 de 20 o lote devia continuar com a facção: " + lote["status"]
     retorno(10)
     assert lote["status"] == "Concluído / Pag. Parcial", lote["status"]
     pagar()
