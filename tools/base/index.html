@@ -1090,13 +1090,14 @@ async function loadFaccoes(){
   try{
     const[lotes,grupos]=await Promise.all([
       db('lotes_faccao?select=*&order=created_at.desc'),
-      db('grupos_peca?select=lote_id,quantidade,status')
+      db('grupos_peca?select=lote_id,quantidade,status,qtd_perdida')
     ]);
     facData=lotes;
     // Calcula retorno e conserto por lote
     facGrupos={};
     grupos.forEach(g=>{
-      if(!facGrupos[g.lote_id])facGrupos[g.lote_id]={retorno:0,conserto:0};
+      if(!facGrupos[g.lote_id])facGrupos[g.lote_id]={retorno:0,conserto:0,perda:0};
+      facGrupos[g.lote_id].perda+=(g.qtd_perdida||0);
       if(g.status==='OK'||g.status==='Pago')facGrupos[g.lote_id].retorno+=g.quantidade;
       else facGrupos[g.lote_id].conserto+=g.quantidade;
     });
@@ -1118,7 +1119,8 @@ function renderFaccoes(){
   document.getElementById('tb-faccoes').innerHTML=d.map(f=>{
     const btns=[];
     if(f.status==='Aguardando Facção')btns.push(`<button class="btn bbl bsm" onclick="abrirEnvio('${f.id}')">→ Enviar</button>`);
-    if(['Em Produção','Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'].includes(f.status))btns.push(`<button class="btn bgr bsm" onclick="abrirRetFac('${f.id}')">↩ Retorno</button>`);
+    const gq=facGrupos[f.id]||{retorno:0,perda:0};const faltaVoltar=(f.qtd_enviada||0)-(gq.retorno||0)-(gq.perda||0);
+    if(['Em Produção','Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'].includes(f.status)||(String(f.status||'').startsWith('Concluído')&&faltaVoltar>0))btns.push(`<button class="btn bgr bsm" onclick="abrirRetFac('${f.id}')">↩ Retorno</button>`);
     btns.push(`<button class="btn bg bsm" onclick="verDetalhe('${f.corte_id}')">📋</button>`);
     btns.push(`<button class="btn br bsm" onclick="delLote('${f.id}')">✕</button>`);
     const g=facGrupos[f.id]||{retorno:0};
@@ -1280,8 +1282,8 @@ async function abrirRetFac(loteId){
   // Calcula quantas peças já foram retornadas
   let jaRetornadas=0;
   try{
-    const grupos=await db('grupos_peca?lote_id=eq.'+loteId+'&select=quantidade,status');
-    jaRetornadas=grupos.filter(g=>g.status==='OK'||g.status==='Pago').reduce((s,g)=>s+g.quantidade,0);
+    const grupos=await db('grupos_peca?lote_id=eq.'+loteId+'&select=quantidade,status,qtd_perdida');
+    jaRetornadas=grupos.filter(g=>g.status==='OK'||g.status==='Pago').reduce((s,g)=>s+g.quantidade,0)+grupos.reduce((s,g)=>s+(g.qtd_perdida||0),0);
   }catch(e){}
   const pendentes=Math.max(0,(l.qtd_enviada||0)-jaRetornadas);
   if(pendentes===0){toast('Todas as peças já foram retornadas','err');return;}
@@ -1673,12 +1675,15 @@ async function gerarLotePgto(){
       } else {
         await db('grupos_peca?id=eq.'+it.raw_id,'PATCH',{status:'Pago'});
         if(it.lote_id){
-          const todosGrupos=await db('grupos_peca?lote_id=eq.'+it.lote_id+'&select=status,quantidade');
+          const[todosGrupos,lotesAt]=await Promise.all([db('grupos_peca?lote_id=eq.'+it.lote_id+'&select=status,quantidade,qtd_perdida'),db('lotes_faccao?id=eq.'+it.lote_id+'&select=status,qtd_enviada')]);
+          const loteAtual=lotesAt[0]||{};
           const temOK=todosGrupos.some(g=>g.status==='OK');
-          const loteAtual=facData.find(f=>f.id===it.lote_id);
-          const temConserto=loteAtual&&['Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'].includes(loteAtual.status);
+          const devolvidas=todosGrupos.reduce((s,g)=>s+((g.status==='OK'||g.status==='Pago')?(g.quantidade||0):0)+(g.qtd_perdida||0),0);
+          const aindaNaFac=(loteAtual.qtd_enviada||0)>devolvidas;
+          const temConserto=['Ret. Conserto / Ag. Pagamento','Ret. Conserto / Pag. Parcial'].includes(loteAtual.status);
           let novoStFac;
           if(temConserto){novoStFac='Ret. Conserto / Pag. Parcial';}
+          else if(aindaNaFac){novoStFac='Em Produção';}
           else{novoStFac=temOK?'Concluído / Pag. Parcial':'Concluído / Pago';}
           await db('lotes_faccao?id=eq.'+it.lote_id,'PATCH',{status:novoStFac});
         }
@@ -1690,6 +1695,7 @@ async function gerarLotePgto(){
     loadPagamentos();
     showPayTab('historico');
   }catch(e){toast('Erro: '+e.message,'err');}
+  finally{gerandoPgto=false;const bg=document.getElementById('btn-gerar');if(bg){bg.textContent='Gerar Lote de Pagamento';bg.disabled=selPay.size===0;}}
 }
 
 async function loadHistPgto(){
@@ -1981,7 +1987,7 @@ async function executarFechamento(){
     if(jaExiste.length){const conf=confirm('Já existe um fechamento para '+mes+' ('+jaExiste[0].total_pecas+' peças).\nDeseja criar outro mesmo assim? O anterior NÃO será removido.');if(!conf){if(btnF){btnF.disabled=false;btnF.textContent='Fechar Mês';}return;}}
     // Busca cortes internos do mês não fechados
     const dtIni=mes+'-01';
-    const dtFim=mes+'-31';
+    const[fy,fm]=mes.split('-').map(Number);const dtFim=mes+'-'+String(new Date(fy,fm,0).getDate()).padStart(2,'0');
     const cortes=await db('cortes?externo=eq.false&status=eq.Ag. Fechamento Mensal&data_corte=gte.'+dtIni+'&data_corte=lte.'+dtFim+'&select=*');
     if(!cortes.length){toast('Nenhum corte interno encontrado para '+mes,'err');return;}
     const totalPecas=cortes.reduce((s,c)=>s+(c.qtd_cortada||0),0);
