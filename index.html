@@ -3106,12 +3106,12 @@ const PD=(()=>{
     document.getElementById('pd-k-bazar').textContent=n(soma('Bazar'));
     document.getElementById('pd-k-desc').textContent=n(soma('Descarte'));
     document.getElementById('pd-k-pend').textContent=n(soma('Pendente'));
-    document.getElementById('pd-k-custo').textContent=fR(custo);
+    document.getElementById('pd-k-custo').textContent=custo.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
     // caminho
     const pe=e=>ps.filter(p=>p.etapa===e).reduce((s,p)=>s+p.qtd,0);
-    const lancMods=LM.filter(m=>!col||(m.colecao_atual||m.colecao_original)===col),lancados=LE.filter(e=>lancMods.some(m=>m.id===e.modelo_id)).reduce((s,e)=>s+e.qtd,0);
+    const lancMods=LM.filter(m=>!col||(m.colecao_atual||m.colecao_original)===col);
     const st=(l,v,c)=>`<div class="pd-st"><div class="l">${l}</div><div class="v"${c?` style="color:${c}"`:''}>${n(v)}</div></div>`,ar=(v,l)=>`<div class="pd-arrow"><b>−${n(v)}</b>${l}</div>`;
-    document.getElementById('pd-funil').innerHTML=st('Cortadas',cortadas)+ar(pe('Corte'),'no corte')+st('Enviadas p/ facção',enviadas)+ar(pe('Facção'),'na facção')+st('Voltaram OK',voltaram)+ar(pe('Lançamento'),'antes de lançar')+st('Lançadas'+(col?' (coleção do lançamento)':''),lancados,'var(--gn)');
+    document.getElementById('pd-funil').innerHTML=st('Cortadas',cortadas)+ar(pe('Corte'),'no corte')+st('Enviadas p/ facção',enviadas)+ar(pe('Facção'),'na facção')+st('Voltaram OK',voltaram)+ar(pe('Lançamento'),'não lançadas');
     // pendências
     const pend=[];
     cortes.forEach(c=>{const ls=L.filter(l=>l.corte_id===c.id&&!l.lote_origem_id);if(!ls.length||ls.some(l=>l.qtd_enviada==null))return;const env=ls.reduce((s,l)=>s+(l.qtd_enviada||0),0),dif=(c.qtd_cortada||0)-env-P.filter(p=>p.corte_id===c.id&&p.etapa==='Corte').reduce((s,p)=>s+p.qtd,0);if(dif>0)pend.push({t:`<b>${esc(c.modelo)}</b> — ${dif} pç cortada${dif>1?'s':''} sem explicação`,s:`Cortou ${c.qtd_cortada}, enviou ${env} · ${esc(c.colecao||'')} · ${esc(c.cortador||'')}`,b:''});});
