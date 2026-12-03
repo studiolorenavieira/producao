@@ -1,0 +1,241 @@
+<!--CSS-->
+.pd-box{background:var(--s2);border:1px solid rgba(224,122,107,.35);border-radius:10px;padding:12px 14px;margin-top:12px}
+.pd-box .pd-tt{font-size:13px;color:var(--rd);margin-bottom:10px}
+.pd-box .fg{margin:0}
+.pd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:24px}
+.pd-card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px 18px}
+.pd-card h3{font-size:13px;font-weight:500;color:var(--t2);margin:0 0 12px}
+.pd-row{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr 56px 52px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.pd-row .pd-n{color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-row .pd-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx)}
+.pd-row .pd-p{text-align:right;font-variant-numeric:tabular-nums;color:var(--t3);font-size:12px}
+.pd-bar{height:8px;background:var(--s3);border-radius:4px;overflow:hidden}
+.pd-bar i{display:block;height:100%;background:var(--rd);border-radius:0 4px 4px 0}
+.pd-fun{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin-bottom:24px}
+.pd-st{flex:1;min-width:150px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.pd-st .l{font-size:12px;color:var(--t3)}
+.pd-st .v{font-size:22px;font-weight:500;margin-top:4px;font-variant-numeric:tabular-nums}
+.pd-arrow{align-self:center;color:var(--t3);font-size:12px;text-align:center;min-width:70px}
+.pd-arrow b{display:block;color:var(--rd);font-weight:500;font-size:13px}
+.pd-pend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:6px;font-size:13px}
+.pd-pend .t{flex:1;min-width:220px}
+.pd-pend .t small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.pd-muted{color:var(--t3);font-size:12px}
+<!--PAGE-->
+<div id="pg-perdas" style="display:none">
+  <div class="sh">
+    <div><div class="st">Perdas</div><div class="ss">Onde as peças somem: do corte à facção, da facção ao lançamento</div></div>
+  </div>
+  <div class="flt">
+    <select id="pd-col" onchange="PD.render()"><option value="">Todas as coleções</option></select>
+    <select id="pd-et" onchange="PD.render()"><option value="">Todas as etapas</option><option>Corte</option><option>Facção</option><option>Lançamento</option></select>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2);cursor:pointer"><input type="checkbox" id="pd-hist" onchange="PD.render()" style="accent-color:var(--yw)"> Incluir baixas antigas sem registro</label>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="sl">Peças perdidas</div><div class="sv" id="pd-k-tot" style="color:var(--rd)">—</div></div>
+    <div class="stat"><div class="sl">% do que foi cortado</div><div class="sv" id="pd-k-pct">—</div></div>
+    <div class="stat"><div class="sl">Foram para o bazar</div><div class="sv" id="pd-k-bazar">—</div></div>
+    <div class="stat"><div class="sl">Descartadas</div><div class="sv" id="pd-k-desc">—</div></div>
+    <div class="stat"><div class="sl">Destino a definir</div><div class="sv" id="pd-k-pend" style="color:var(--or)">—</div></div>
+    <div class="stat"><div class="sl" title="Corte e costura já pagos pelas peças perdidas. Não inclui tecido.">Custo já gasto (sem tecido)</div><div class="sv" id="pd-k-custo">—</div></div>
+  </div>
+  <div class="cs-sec"><h3 style="font-size:13px;font-weight:500;color:var(--t2);margin:0 0 10px">Caminho das peças</h3><div class="pd-fun" id="pd-funil"></div></div>
+  <div class="cs-sec"><h3 style="font-size:13px;font-weight:500;color:var(--t2);margin:0 0 10px">Pendências — diferença sem explicação ou destino a definir</h3><div id="pd-pend"></div></div>
+  <div class="pd-grid">
+    <div class="pd-card"><h3>Por motivo</h3><div id="pd-b-motivo"></div></div>
+    <div class="pd-card"><h3>Por facção <span class="pd-muted">(% sobre o que foi enviado)</span></h3><div id="pd-b-fac"></div></div>
+    <div class="pd-card"><h3>No corte, por cortador <span class="pd-muted">(% sobre o cortado)</span></h3><div id="pd-b-cort"></div></div>
+    <div class="pd-card"><h3>Modelos que mais perderam</h3><div id="pd-b-mod"></div></div>
+  </div>
+  <div class="card0"><div class="tw"><table style="min-width:900px">
+    <thead><tr><th>Data</th><th>Etapa</th><th>Modelo</th><th>Coleção</th><th>Quem</th><th>Qtd</th><th>Motivo</th><th>Destino</th><th>Obs</th><th></th></tr></thead>
+    <tbody id="pd-tb"><tr><td colspan="10" class="nd"><span class="sp"></span></td></tr></tbody>
+  </table></div></div>
+</div>
+<!--MODALS-->
+<div class="mo" id="mo-pd-lanc">
+  <div class="md">
+    <div class="md-t">Peças que não vão ser lançadas</div>
+    <p style="font-size:13px;color:var(--t2);margin:4px 0 14px" id="pd-l-info"></p>
+    <input type="hidden" id="pd-l-id">
+    <div class="fg">
+      <div class="fi"><label>Quantidade *</label><input type="number" id="pd-l-qtd" min="1"></div>
+      <div class="fi"><label>Data *</label><input type="date" id="pd-l-data"></div>
+    </div>
+    <div id="pd-l-campos" style="margin-top:12px"></div>
+    <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-pd-lanc')">Cancelar</button><button class="btn by" id="pd-l-btn" onclick="PD.salvarLanc()">Registrar perda</button></div>
+  </div>
+</div>
+<div class="mo" id="mo-pd-dest">
+  <div class="md">
+    <div class="md-t">Definir destino</div>
+    <p style="font-size:13px;color:var(--t2);margin:4px 0 14px" id="pd-d-info"></p>
+    <input type="hidden" id="pd-d-id">
+    <div class="fg">
+      <div class="fi"><label>Destino *</label><select id="pd-d-dest"></select></div>
+      <div class="fi"><label>Observação</label><input type="text" id="pd-d-obs"></div>
+    </div>
+    <div class="md-f"><button class="btn bg" onclick="fecharModal('mo-pd-dest')">Cancelar</button><button class="btn by" onclick="PD.salvarDest()">Salvar</button></div>
+  </div>
+</div>
+<!--SCRIPT-->
+// ===== PERDAS (corte → facção → lançamento) =====
+const PD=(()=>{
+  const MOTIVOS=['Erro de corte','Erro de contagem no corte','Defeito de tecido / tecido insuficiente','Mancha / sujeira','Faltou parte','Defeito de costura','Extravio','Feita fora (Studio / piloto)','Outro'];
+  const SEM_PECA=['Erro de contagem no corte','Feita fora (Studio / piloto)']; // a peça não existe para dar destino
+  const DESTINOS=['Bazar','Descarte','Pendente','Não se aplica'];
+  const ETAPAS=['Corte','Facção','Lançamento'];
+  let P=[],C=[],L=[],G=[],LM=[],LE=[];
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const n=v=>Number(v||0).toLocaleString('pt-BR');
+  const pct=(a,b)=>b>0?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+  const sel=(id,ops,val,vazio)=>`<select id="${id}">${vazio?`<option value="">${vazio}</option>`:''}${ops.map(o=>`<option${o===val?' selected':''}>${o}</option>`).join('')}</select>`;
+
+  // ---- campos usados nos formulários de envio, retorno e lançamento
+  function campos(pf,titulo){
+    return `${titulo?`<div class="pd-tt" id="${pf}-pd-tt">${titulo}</div>`:''}<div class="fg">
+      <div class="fi"><label>Motivo *</label><select id="${pf}-pd-mot" onchange="PD.autoDest('${pf}')"><option value="">Escolha o motivo</option>${MOTIVOS.map(o=>`<option>${o}</option>`).join('')}</select></div>
+      <div class="fi"><label>Destino das peças *</label>${sel(pf+'-pd-dest',DESTINOS,'','Escolha o destino')}</div>
+      <div class="fi" style="grid-column:1/-1"><label>Observação</label><input type="text" id="${pf}-pd-obs" placeholder="Opcional (obrigatória quando o motivo for Outro)"></div></div>`;
+  }
+  function autoDest(pf){const m=document.getElementById(pf+'-pd-mot').value,d=document.getElementById(pf+'-pd-dest');if(SEM_PECA.includes(m))d.value='Não se aplica';else if(d.value==='Não se aplica')d.value='';}
+  function ler(pf){
+    const motivo=document.getElementById(pf+'-pd-mot')?.value||'',destino=document.getElementById(pf+'-pd-dest')?.value||'',obs=(document.getElementById(pf+'-pd-obs')?.value||'').trim();
+    if(!motivo){toast('Escolha o motivo da perda','err');return null;}
+    if(!destino){toast('Escolha o destino das peças perdidas','err');return null;}
+    if(motivo==='Outro'&&!obs){toast('Explique na observação o que aconteceu','err');return null;}
+    return{motivo,destino,obs:obs||null};
+  }
+  async function registrar(o){
+    const r={...o};Object.keys(r).forEach(k=>{if(r[k]===undefined||r[k]==='')r[k]=null;});
+    return db('perdas','POST',r);
+  }
+
+  // ---- envio para facção: mostra o bloco quando manda menos do que cortou
+  function difEnvio(){
+    const w=document.getElementById('ef-perda-wrap');if(!w)return;
+    const l=(typeof facData!=='undefined'?facData:[]).find(f=>f.id===document.getElementById('ef-id').value);
+    const q=parseInt(document.getElementById('ef-qtd').value)||0,dif=l?(l.qtd_cortada||0)-q:0;
+    if(dif>0&&q>0){
+      if(!w.querySelector('#ef-pd-mot'))w.innerHTML=campos('ef','');
+      w.querySelector('.pd-tt')?.remove();
+      w.insertAdjacentHTML('afterbegin',`<div class="pd-tt">${dif} peça${dif>1?'s':''} cortada${dif>1?'s':''} não vai${dif>1?'o':''} para a facção. O que aconteceu?</div>`);
+      w.style.display='';
+    }else{w.style.display='none';}
+  }
+
+  // ---- lançamento: peças que voltaram mas não vão ser lançadas
+  function abrirLanc(id){
+    const m=(typeof lancMods!=='undefined'?lancMods:[]).find(x=>x.id===id);if(!m)return;
+    const falta=Math.max(0,m.qtd_total-getLancado(m)-getLancPerda(m));
+    document.getElementById('pd-l-id').value=id;
+    document.getElementById('pd-l-info').innerHTML=`<b>${esc(m.nome_exibicao||m.modelo)}</b> · total ${m.qtd_total} · lançado ${getLancado(m)} · <span style="color:var(--or)">faltam ${falta}</span>`;
+    document.getElementById('pd-l-qtd').value=falta||'';document.getElementById('pd-l-qtd').max=falta;
+    document.getElementById('pd-l-data').value=hoje();
+    document.getElementById('pd-l-campos').innerHTML=campos('pdl','');
+    abrirModal('mo-pd-lanc');
+  }
+  async function salvarLanc(){
+    const id=document.getElementById('pd-l-id').value,m=lancMods.find(x=>x.id===id);
+    const qtd=parseInt(document.getElementById('pd-l-qtd').value)||0,data=document.getElementById('pd-l-data').value;
+    const falta=Math.max(0,m.qtd_total-getLancado(m)-getLancPerda(m));
+    if(!qtd||qtd<1){toast('Informe a quantidade','err');return;}
+    if(qtd>falta){toast('Só faltam '+falta+' peças para lançar','err');return;}
+    if(!data){toast('Informe a data','err');return;}
+    const f=ler('pdl');if(!f)return;
+    const b=document.getElementById('pd-l-btn');b.disabled=true;
+    try{await registrar({...f,etapa:'Lançamento',data,lanc_modelo_id:id,modelo:m.modelo,colecao:m.colecao_atual||m.colecao_original,qtd});fecharModal('mo-pd-lanc');toast(qtd+' peça(s) registrada(s) como perda');if(document.getElementById('pg-lancamentos').style.display!=='none')loadLancamentos();else carregar();}
+    catch(e){toast('Erro: '+e.message,'err');}finally{b.disabled=false;}
+  }
+
+  // ---- destino pendente
+  function abrirDest(id){
+    const p=P.find(x=>x.id===id);if(!p)return;
+    document.getElementById('pd-d-id').value=id;
+    document.getElementById('pd-d-info').innerHTML=`${p.qtd} pç · ${esc(p.modelo)} · ${esc(p.motivo)}`;
+    document.getElementById('pd-d-dest').innerHTML=DESTINOS.map(o=>`<option${o===p.destino?' selected':''}>${o}</option>`).join('');
+    document.getElementById('pd-d-obs').value=p.obs||'';
+    abrirModal('mo-pd-dest');
+  }
+  async function salvarDest(){
+    const id=document.getElementById('pd-d-id').value;
+    try{await db('perdas?id=eq.'+id,'PATCH',{destino:document.getElementById('pd-d-dest').value,obs:document.getElementById('pd-d-obs').value.trim()||null});fecharModal('mo-pd-dest');toast('Destino salvo');carregar();}
+    catch(e){toast('Erro: '+e.message,'err');}
+  }
+
+  // ---- página
+  async function carregar(){
+    try{
+      [P,C,L,G,LM,LE]=await Promise.all([
+        db('perdas?select=*&order=data.desc,created_at.desc'),
+        db('cortes?select=id,modelo,colecao,cortador,qtd_cortada,custo_corte,salario_distribuido'),
+        db('lotes_faccao?select=id,corte_id,modelo,colecao,faccao,qtd_cortada,qtd_enviada,valor_peca,status,lote_origem_id'),
+        db('grupos_peca?select=lote_id,quantidade,status,qtd_perdida'),
+        db('lanc_modelos?select=id,modelo,nome_exibicao,colecao_atual,colecao_original,qtd_total'),
+        db('lanc_eventos?select=modelo_id,data,qtd')]);
+      const cols=[...new Set([...C.map(c=>c.colecao),...P.map(p=>p.colecao)].filter(Boolean))].sort(ordCol).reverse();
+      const s=document.getElementById('pd-col'),v=s.value;
+      s.innerHTML='<option value="">Todas as coleções</option>'+cols.map(c=>`<option${c===v?' selected':''}>${esc(c)}</option>`).join('');
+      render();
+    }catch(e){toast('Erro ao carregar perdas: '+e.message,'err');}
+  }
+  function barras(el,itens,base){
+    // itens: [{nome,qtd,den?}] — barra proporcional à maior quantidade
+    const box=document.getElementById(el);
+    if(!itens.length){box.innerHTML='<div class="pd-muted">Nenhuma perda</div>';return;}
+    const max=Math.max(...itens.map(i=>i.qtd));
+    box.innerHTML=itens.map(i=>`<div class="pd-row" title="${esc(i.nome)}: ${n(i.qtd)} pç${i.den?' de '+n(i.den)+' ('+pct(i.qtd,i.den)+')':''}"><span class="pd-n">${esc(i.nome)}</span><span class="pd-bar"><i style="width:${Math.max(2,i.qtd/max*100)}%"></i></span><span class="pd-v">${n(i.qtd)}</span><span class="pd-p">${i.den?pct(i.qtd,i.den):(base?pct(i.qtd,base):'')}</span></div>`).join('');
+  }
+  const agrupa=(arr,k)=>{const m={};arr.forEach(x=>{const c=k(x)||'—';m[c]=(m[c]||0)+x.qtd;});return Object.entries(m).map(([nome,qtd])=>({nome,qtd})).sort((a,b)=>b.qtd-a.qtd);};
+  function render(){
+    const col=document.getElementById('pd-col').value,et=document.getElementById('pd-et').value,hist=document.getElementById('pd-hist').checked;
+    const noCol=x=>!col||x.colecao===col;
+    let ps=P.filter(p=>noCol(p)&&(hist||p.motivo!=='Não registrado'));
+    const psEt=et?ps.filter(p=>p.etapa===et):ps;
+    const cortes=C.filter(noCol),lotes=L.filter(noCol),corteMap=Object.fromEntries(C.map(c=>[c.id,c])),loteMap=Object.fromEntries(L.map(l=>[l.id,l]));
+    const okLote={},perdLote={};G.forEach(g=>{if(g.status==='OK'||g.status==='Pago')okLote[g.lote_id]=(okLote[g.lote_id]||0)+(g.quantidade||0);perdLote[g.lote_id]=(perdLote[g.lote_id]||0)+(g.qtd_perdida||0);});
+    const redir={};L.forEach(l=>{if(l.lote_origem_id)redir[l.lote_origem_id]=(redir[l.lote_origem_id]||0)+(l.qtd_enviada||0);});
+    const origem=lotes.filter(l=>!l.lote_origem_id);
+    const cortadas=cortes.reduce((s,c)=>s+(c.qtd_cortada||0),0);
+    const enviadas=origem.reduce((s,l)=>s+(l.qtd_enviada||0),0);
+    const voltaram=lotes.reduce((s,l)=>s+(okLote[l.id]||0),0);
+    const tot=psEt.reduce((s,p)=>s+p.qtd,0),soma=d=>psEt.filter(p=>p.destino===d).reduce((s,p)=>s+p.qtd,0);
+    // custo já gasto: corte (+ costura no lançamento) por peça perdida
+    const custoCorte=c=>c&&c.qtd_cortada?((Number(c.custo_corte)||Number(c.salario_distribuido)||0)/c.qtd_cortada):0;
+    const custo=psEt.reduce((s,p)=>{const c=corteMap[p.corte_id]||corteMap[loteMap[p.lote_id]?.corte_id];let u=custoCorte(c);if(p.etapa==='Lançamento'&&loteMap[p.lote_id])u+=Number(loteMap[p.lote_id].valor_peca)||0;return s+u*p.qtd;},0);
+    document.getElementById('pd-k-tot').textContent=n(tot);
+    document.getElementById('pd-k-pct').textContent=pct(tot,cortadas);
+    document.getElementById('pd-k-bazar').textContent=n(soma('Bazar'));
+    document.getElementById('pd-k-desc').textContent=n(soma('Descarte'));
+    document.getElementById('pd-k-pend').textContent=n(soma('Pendente'));
+    document.getElementById('pd-k-custo').textContent=fR(custo);
+    // caminho
+    const pe=e=>ps.filter(p=>p.etapa===e).reduce((s,p)=>s+p.qtd,0);
+    const lancMods=LM.filter(m=>!col||(m.colecao_atual||m.colecao_original)===col),lancados=LE.filter(e=>lancMods.some(m=>m.id===e.modelo_id)).reduce((s,e)=>s+e.qtd,0);
+    const st=(l,v,c)=>`<div class="pd-st"><div class="l">${l}</div><div class="v"${c?` style="color:${c}"`:''}>${n(v)}</div></div>`,ar=(v,l)=>`<div class="pd-arrow"><b>−${n(v)}</b>${l}</div>`;
+    document.getElementById('pd-funil').innerHTML=st('Cortadas',cortadas)+ar(pe('Corte'),'no corte')+st('Enviadas p/ facção',enviadas)+ar(pe('Facção'),'na facção')+st('Voltaram OK',voltaram)+ar(pe('Lançamento'),'antes de lançar')+st('Lançadas'+(col?' (coleção do lançamento)':''),lancados,'var(--gn)');
+    // pendências
+    const pend=[];
+    cortes.forEach(c=>{const ls=L.filter(l=>l.corte_id===c.id&&!l.lote_origem_id);if(!ls.length||ls.some(l=>l.qtd_enviada==null))return;const env=ls.reduce((s,l)=>s+(l.qtd_enviada||0),0),dif=(c.qtd_cortada||0)-env-P.filter(p=>p.corte_id===c.id&&p.etapa==='Corte').reduce((s,p)=>s+p.qtd,0);if(dif>0)pend.push({t:`<b>${esc(c.modelo)}</b> — ${dif} pç cortada${dif>1?'s':''} sem explicação`,s:`Cortou ${c.qtd_cortada}, enviou ${env} · ${esc(c.colecao||'')} · ${esc(c.cortador||'')}`,b:''});});
+    lotes.forEach(l=>{if(l.qtd_enviada==null||!String(l.status||'').startsWith('Concluído'))return;const f=l.qtd_enviada-(okLote[l.id]||0)-(perdLote[l.id]||0)-(redir[l.id]||0);if(f>0)pend.push({t:`<b>${esc(l.modelo)}</b> — ${f} pç não voltaram da facção ${esc(l.faccao||'')}`,s:`Lote concluído com peças faltando · registre o retorno ou a perda`,b:`<button class="btn bgr bsm" onclick="P('faccoes');setTimeout(()=>abrirRetFac('${l.id}'),600)">Abrir retorno</button>`});});
+    const hojeMs=Date.now();
+    lancMods.forEach(m=>{const evs=LE.filter(e=>e.modelo_id===m.id);if(!evs.length)return;const lanc=evs.reduce((s,e)=>s+e.qtd,0),perd=P.filter(p=>p.lanc_modelo_id===m.id).reduce((s,p)=>s+p.qtd,0),f=m.qtd_total-lanc-perd,ult=evs.map(e=>e.data).sort().pop(),dias=Math.floor((hojeMs-new Date(ult+'T12:00'))/864e5);if(f>0&&dias>=15)pend.push({t:`<b>${esc(m.nome_exibicao||m.modelo)}</b> — ${f} pç sem lançar há ${dias} dias`,s:`Total ${m.qtd_total}, lançado ${lanc} · se não vão ser lançadas, registre a perda`,b:`<button class="btn bg bsm" onclick="PD.abrirLancPg('${m.id}')">Registrar perda</button>`});});
+    ps.filter(p=>p.destino==='Pendente').forEach(p=>pend.push({t:`<b>${esc(p.modelo)}</b> — ${p.qtd} pç perdida${p.qtd>1?'s':''} sem destino`,s:`${p.etapa} · ${esc(p.motivo)} · ${fD(p.data)}`,b:`<button class="btn bg bsm" onclick="PD.abrirDest('${p.id}')">Definir destino</button>`}));
+    document.getElementById('pd-pend').innerHTML=pend.length?pend.map(x=>`<div class="pd-pend"><div class="t">${x.t}<small>${x.s}</small></div>${x.b}</div>`).join(''):'<div class="pd-muted">Nada pendente. Todas as diferenças estão explicadas.</div>';
+    // quebras
+    barras('pd-b-motivo',agrupa(psEt,p=>p.motivo),tot);
+    const envFac={};lotes.forEach(l=>{if(l.faccao&&l.qtd_enviada)envFac[l.faccao.trim().toUpperCase()]=(envFac[l.faccao.trim().toUpperCase()]||0)+l.qtd_enviada;});
+    barras('pd-b-fac',agrupa(ps.filter(p=>p.etapa==='Facção'),p=>(p.responsavel||'').trim().toUpperCase()).map(i=>({...i,den:envFac[i.nome]})).slice(0,10));
+    const cortPor={};cortes.forEach(c=>{if(c.cortador)cortPor[c.cortador.trim().toUpperCase()]=(cortPor[c.cortador.trim().toUpperCase()]||0)+(c.qtd_cortada||0);});
+    barras('pd-b-cort',agrupa(ps.filter(p=>p.etapa==='Corte'),p=>(p.responsavel||corteMap[p.corte_id]?.cortador||'').trim().toUpperCase()).map(i=>({...i,den:cortPor[i.nome]})).slice(0,10));
+    barras('pd-b-mod',agrupa(psEt,p=>p.modelo).slice(0,10),tot);
+    // registros
+    document.getElementById('pd-tb').innerHTML=psEt.length?psEt.map(p=>`<tr><td>${fD(p.data)}</td><td>${p.etapa}</td><td style="color:var(--yw)">${esc(p.modelo)}</td><td>${esc(p.colecao||'—')}</td><td>${esc(p.responsavel||corteMap[p.corte_id]?.cortador||'—')}</td><td><b>${p.qtd}</b></td><td>${esc(p.motivo)}</td><td>${p.destino==='Pendente'?'<span class="chip co">Pendente</span>':esc(p.destino)}</td><td style="color:var(--t3);max-width:240px;white-space:normal">${esc(p.obs||'')}</td><td><button class="btn bg bsm" onclick="PD.abrirDest('${p.id}')">Destino</button></td></tr>`).join(''):'<tr><td colspan="10" class="nd">Nenhuma perda registrada</td></tr>';
+  }
+  // registrar perda de lançamento a partir da página de Perdas
+  async function abrirLancPg(id){
+    if(typeof lancMods==='undefined'||!lancMods.find(x=>x.id===id)){try{await loadLancamentos();}catch(e){}}
+    abrirLanc(id);
+  }
+  return{campos,autoDest,ler,registrar,difEnvio,abrirLanc,abrirLancPg,salvarLanc,abrirDest,salvarDest,carregar,render};
+})();
