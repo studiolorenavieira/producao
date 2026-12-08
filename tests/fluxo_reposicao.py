@@ -37,11 +37,12 @@ with sync_playwright() as p:
     assert "DEZEMBRO / 2026" in lista, "reposição de dezembro não apareceu na importação: " + lista
     pg.evaluate("confirmarImpLanc()"); pg.wait_for_timeout(500)
     assert len(posts) == 1 and posts[0]["colecao_original"] == "DEZEMBRO / 2026" and posts[0]["qtd_total"] == 50, posts
-    # relatório do dashboard separa os cortes por coleção
-    pg.evaluate("P('dash')"); pg.wait_for_timeout(400)
-    pg.select_option("#rel-lanc-mes", "DEZEMBRO / 2026"); pg.evaluate("gerarRelLancamento()"); pg.wait_for_timeout(400)
-    rel = pg.inner_text("#rel-lanc-result")
-    assert "52 peças cortadas" in rel and "#10" not in rel, rel
+    # aba Relatórios → Custo da coleção separa os cortes por coleção de lançamento
+    pg.evaluate("P('relatorios')"); pg.wait_for_timeout(500)
+    pg.select_option("#rl-tipo", "custo"); pg.select_option("#rl-mes", "DEZEMBRO / 2026")
+    pg.evaluate("RL.gerar()"); pg.wait_for_timeout(500)
+    pg.wait_for_timeout(500); rel = pg.inner_text("#rl-res")
+    assert "BLUSA SERENA\t52\t50\t" in rel and "94" not in rel and "92" not in rel, rel
     b.close()
 if errs: print("ERROS JS:", errs); sys.exit(1)
 print("OK — reposição importada como linha nova e relatório separado por coleção")

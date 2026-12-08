@@ -1,4 +1,4 @@
-"""Gera index.html (visual Grafite + Pilotos + Consertos) a partir de tools/base/index.html.
+"""Gera index.html (visual Grafite + Pilotos + Consertos + Perdas + Relatórios) a partir de tools/base/index.html.
 Para mudar algo do sistema antigo, edite tools/base/index.html e rode este script.
 Só mexe em aparência: CSS, menu e emojis. Uso: python3 tools/aplicar_grafite.py
 """
@@ -160,11 +160,14 @@ t = t.replace('placeholder="🔍 MODELO..."', 'placeholder="Buscar modelo"')
 t = re.sub("[\U0001F300-\U0001FAFF☀-⛿✅❌✂⚙⌛⏳]️?\\s?", "", t)
 
 # ---------- módulos novos (Pilotos, Consertos) ----------
-for nome in ["pilotos", "consertos", "perdas"]:
+for nome in ["pilotos", "consertos", "perdas", "relatorios"]:
     src = (raiz / "tools" / "modulos" / f"{nome}.html").read_text(encoding="utf8")
     partes = dict(re.findall(r"<!--(CSS|PAGE|MODALS|SCRIPT)-->\n(.*?)(?=<!--(?:CSS|PAGE|MODALS|SCRIPT)-->|\Z)", src, re.S))
     t = t.replace("</style>", partes["CSS"] + "</style>", 1)
-    troca("<!-- KANBAN -->", partes["PAGE"] + "<!-- KANBAN -->", 1)
+    if nome == "relatorios":  # gerador entra dentro da aba Relatórios, no lugar do relatório antigo
+        troca("<!--RL-GERADOR-->", partes["PAGE"], 1)
+    else:
+        troca("<!-- KANBAN -->", partes["PAGE"] + "<!-- KANBAN -->", 1)
     troca('<div class="toast" id="toast"></div>', partes["MODALS"] + '<div class="toast" id="toast"></div>', 1)
     k = t.rindex("</script>"); t = t[:k] + partes["SCRIPT"] + t[k:]
 troca("kanban:loadKanban", "kanban:loadKanban,pilotos:()=>PL.carregar(),consertos:()=>CS.carregar(),perdas:()=>PD.carregar()", 1)

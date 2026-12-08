@@ -1,0 +1,323 @@
+<!--CSS-->
+.rl-flt{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.rl-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0}
+.rl-cards .stat .sv{font-size:18px}
+.rl-nota{font-size:12px;color:var(--t3);margin-top:8px}
+.rl-tit{font-size:15px;font-weight:500;margin-top:18px}
+.rl-sub{font-size:12px;color:var(--t3);margin-top:2px}
+#rl-res td.r,#rl-res th.r{text-align:right;white-space:nowrap}
+#rl-res tfoot td{font-weight:600;border-top:1px solid var(--bd);padding:10px 12px;background:var(--s2)}
+.rl-aviso{background:rgba(217,154,92,.10);border:1px solid rgba(217,154,92,.45);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px}
+.rl-aviso b{color:var(--or);font-weight:500}
+.rl-aviso ul{margin:8px 0 0 18px;padding:0;color:var(--t2);font-size:12px}
+<!--PAGE-->
+  <div class="card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px">Gerar relatório</div>
+    <div style="font-size:12px;color:var(--t3);margin-bottom:14px">Escolha o relatório e o período. Depois imprima, salve em PDF ou baixe em Excel.</div>
+    <div class="rl-flt">
+      <div class="fi"><label>Relatório</label><select id="rl-tipo" onchange="RL.campos()">
+        <option value="pagamentos">Pagamentos por lançamento</option>
+        <option value="lancamento">Lançamento</option>
+        <option value="custo">Custo da coleção</option>
+        <option value="cortes">Cortes</option>
+        <option value="faccao">Facção</option>
+        <option value="acabamento">Acabamento</option>
+      </select></div>
+      <div class="fi" id="rl-f-mes"><label>Mês de lançamento</label><select id="rl-mes"><option value="">Todos</option></select></div>
+      <div class="fi" id="rl-f-col"><label>Coleção</label><select id="rl-col"><option value="">Todas</option></select></div>
+      <div class="fi" id="rl-f-ini"><label id="rl-l-ini">Data inicial</label><input type="date" id="rl-ini"></div>
+      <div class="fi" id="rl-f-fim"><label id="rl-l-fim">Data final</label><input type="date" id="rl-fim"></div>
+      <div class="fi" id="rl-f-quem"><label id="rl-l-quem">Facção / acabador</label><input type="text" id="rl-quem" oninput="this.value=this.value.toUpperCase()"></div>
+      <div class="fi"><label>Modelo ou REF</label><input type="text" id="rl-mod" oninput="this.value=this.value.toUpperCase()"></div>
+      <div class="fi" id="rl-f-det"><label>Mostrar</label><select id="rl-det"><option value="modelo">Um modelo por linha</option><option value="pgto">Cada pagamento</option></select></div>
+    </div>
+    <div class="rl-acoes">
+      <button class="btn by" onclick="RL.gerar()">Gerar relatório</button>
+      <button class="btn bg" id="rl-b-pdf" onclick="RL.imprimir()" disabled>Imprimir / PDF</button>
+      <button class="btn bg" id="rl-b-xls" onclick="RL.excel()" disabled>Baixar Excel</button>
+      <span class="rl-sub" id="rl-dica"></span>
+    </div>
+    <div id="rl-res"></div>
+  </div>
+<!--MODALS-->
+<!--SCRIPT-->
+// ===== RELATÓRIOS (gerador) + situação de pagamento dos lançamentos =====
+const RL=(()=>{
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tx=s=>String(s||'').trim();
+  const up=s=>tx(s).toUpperCase();
+  const refDe=s=>{const m=String(s||'').match(/\d{3,5}/);return m?m[0]:'';};
+  const colDe=m=>tx(m.colecao_original||m.colecao_atual);
+  const nomeLanc=m=>tx(m.nome_exibicao)||tx(m.modelo);
+  const soma=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+  const dataBR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+  let D=null,ult=null;
+
+  // ---------- dados e ligações (corte → lote → acabamento / pagamentos → modelo do lançamento)
+  async function carregar(forcar){
+    if(D&&!forcar&&Date.now()-D.t<60000)return D;
+    const[C,L,G,A,F,IP,LP,LM,LE,PE]=await Promise.all([
+      db('cortes?select=*'),db('lotes_faccao?select=*'),db('grupos_peca?select=*'),db('acabamentos?select=*'),
+      db('fretes_lote?select=*'),db('itens_pagamento?select=*'),db('lotes_pagamento?select=*'),
+      db('lanc_modelos?select=*'),db('lanc_eventos?select=*'),
+      db('perdas?etapa=eq.Lan%C3%A7amento&select=lanc_modelo_id,qtd').catch(()=>[])]);
+    const corteMap=Object.fromEntries(C.map(c=>[c.id,c])),loteMap=Object.fromEntries(L.map(l=>[l.id,l]));
+    const grupoMap=Object.fromEntries(G.map(g=>[g.id,g])),acabMap=Object.fromEntries(A.map(a=>[a.id,a])),pgMap=Object.fromEntries(LP.map(p=>[p.id,p]));
+    // modelos do lançamento por nome+coleção e por REF
+    const porNome={},porRef={};
+    LM.forEach(m=>{m._ref=tx(m.ref)||refDe(m.modelo);porNome[up(m.modelo)+'|'+colDe(m)]=m;if(m._ref)(porRef[m._ref]=porRef[m._ref]||[]).push(m);});
+    const cacheC={};
+    function lancDoCorte(c){
+      if(!c)return null;if(c.id&&c.id in cacheC)return cacheC[c.id];
+      let m=porNome[up(c.modelo)+'|'+tx(c.colecao)];
+      // mesma REF e mesma coleção (a REF se repete em coleções diferentes e às vezes em outro produto, então não liga por aproximação)
+      if(!m)m=(porRef[tx(c.referencia_num)||refDe(c.modelo)]||[]).find(x=>colDe(x)===tx(c.colecao));
+      if(c.id)cacheC[c.id]=m||null;return m||null;
+    }
+    const lancDoLote=l=>l?((l.corte_id&&lancDoCorte(corteMap[l.corte_id]))||porNome[up(l.modelo)+'|'+tx(l.colecao)]||null):null;
+    // somatórios por modelo do lançamento
+    const ag={};
+    const A_=m=>ag[m.id]=ag[m.id]||{cortado:0,custoCorte:0,cortePend:false,enviado:0,ok:0,perda:0,facValor:0,facPago:0,facAPagar:0,frete:0,acabValor:0,acabPago:0,acabAPagar:0,corteAPagar:0,pgtos:[]};
+    C.forEach(c=>{const m=lancDoCorte(c);if(!m)return;const a=A_(m);a.cortado+=c.qtd_cortada||0;a.custoCorte+=custoCorte(c);if(c.status==='Ag. Fechamento Mensal')a.cortePend=true;if(c.externo&&c.status==='Concluído / Ag. Pagamento')a.corteAPagar+=c.custo_corte||0;});
+    L.forEach(l=>{const m=lancDoLote(l);if(!m)return;A_(m).enviado+=l.lote_origem_id?0:(l.qtd_enviada||0);});
+    G.forEach(g=>{const m=lancDoLote(loteMap[g.lote_id]);if(!m)return;const a=A_(m);a.perda+=g.qtd_perdida||0;
+      if(g.status==='OK'||g.status==='Pago'){a.ok+=g.quantidade||0;a.facValor+=g.valor_liquido||0;}
+      if(g.status==='Pago')a.facPago+=g.valor_liquido||0;if(g.status==='OK')a.facAPagar+=g.valor_liquido||0;});
+    F.forEach(f=>{const m=lancDoLote(loteMap[f.lote_id]);if(m)A_(m).frete+=f.valor||0;});
+    A.forEach(x=>{const m=lancDoLote(loteMap[x.lote_id]);if(!m)return;const a=A_(m);a.acabValor+=x.valor_total||0;
+      if(x.status==='Concluído / Pago')a.acabPago+=x.valor_total||0;if(x.status==='Concluído / Ag. Pagamento')a.acabAPagar+=x.valor_total||0;});
+    // cada pagamento feito (itens não cancelados)
+    const PG=[];
+    IP.filter(i=>!i.cancelado).forEach(i=>{
+      let m=null,etapa=i.tipo||'',quem='',lote=null;
+      if(i.grupo_id){const g=grupoMap[i.grupo_id];lote=g&&loteMap[g.lote_id];m=lancDoLote(lote);etapa='Facção';quem=lote?lote.faccao:'';}
+      else if(i.acabamento_id){const x=acabMap[i.acabamento_id];lote=x&&loteMap[x.lote_id];m=lancDoLote(lote);etapa='Acabamento';quem=x?x.acabador:'';}
+      else if(i.corte_id){const c=corteMap[i.corte_id];m=lancDoCorte(c);etapa='Corte';quem=c?c.cortador:'';}
+      const p={data:(pgMap[i.lote_pgto_id]||{}).data_pgto||'',etapa,quem:tx(quem),valor:+i.valor||0,modelo:m,desc:i.descricao||''};
+      PG.push(p);if(m)A_(m).pgtos.push(p);
+    });
+    const evs={};LE.forEach(e=>(evs[e.modelo_id]=evs[e.modelo_id]||[]).push(e));
+    const perdL={};PE.forEach(p=>perdL[p.lanc_modelo_id]=(perdL[p.lanc_modelo_id]||0)+(p.qtd||0));
+    D={t:Date.now(),C,L,G,A,F,LM,LE,PG,ag,evs,perdL,corteMap,loteMap,lancDoLote,lancDoCorte};
+    return D;
+  }
+  function custoCorte(c){return c.externo?(+c.custo_corte||0):(+c.salario_distribuido||+c.custo_corte||0);}
+  const vazio={cortado:0,custoCorte:0,cortePend:false,enviado:0,ok:0,perda:0,facValor:0,facPago:0,facAPagar:0,frete:0,acabValor:0,acabPago:0,acabAPagar:0,corteAPagar:0,pgtos:[]};
+  const agDe=m=>(D&&D.ag[m.id])||vazio;
+  const aPagar=a=>a.facAPagar+a.acabAPagar+a.corteAPagar;
+
+  // ---------- filtros da tela
+  const TIPOS={
+    pagamentos:{nome:'Pagamentos por lançamento',mes:1,datas:'Data do pagamento',quem:'Facção / acabador / cortador',det:1},
+    lancamento:{nome:'Lançamento',mes:1,datas:'Data do lançamento'},
+    custo:{nome:'Custo da coleção',mes:1},
+    cortes:{nome:'Cortes',col:1,datas:'Data do corte',quem:'Cortador'},
+    faccao:{nome:'Facção',col:1,datas:'Data de envio',quem:'Facção'},
+    acabamento:{nome:'Acabamento',col:1,datas:'Data de envio',quem:'Acabador'},
+  };
+  const $=id=>document.getElementById(id);
+  function campos(){
+    const t=TIPOS[$('rl-tipo').value],mostra=(id,v)=>{$(id).style.display=v?'':'none';};
+    mostra('rl-f-mes',t.mes);mostra('rl-f-col',t.col);mostra('rl-f-ini',t.datas);mostra('rl-f-fim',t.datas);mostra('rl-f-quem',t.quem);mostra('rl-f-det',t.det);
+    if(t.datas){$('rl-l-ini').textContent=t.datas+' — de';$('rl-l-fim').textContent='até';}
+    if(t.quem)$('rl-l-quem').textContent=t.quem;
+    $('rl-res').innerHTML='';ult=null;$('rl-b-pdf').disabled=$('rl-b-xls').disabled=true;
+  }
+  async function abrir(){
+    campos();
+    try{const d=await carregar();
+      const preenche=(id,lista,todos)=>{const s=$(id),v=s.value;s.innerHTML=`<option value="">${todos}</option>`+lista.map(c=>`<option${c===v?' selected':''}>${esc(c)}</option>`).join('');};
+      preenche('rl-mes',[...new Set(d.LM.map(m=>tx(m.colecao_atual)).filter(Boolean))].sort(ordCol).reverse(),'Todos');
+      preenche('rl-col',[...new Set([...d.C.map(c=>tx(c.colecao)),...d.L.map(l=>tx(l.colecao))].filter(Boolean))].sort(ordCol).reverse(),'Todas');
+    }catch(e){toast('Erro ao carregar relatórios: '+e.message,'err');}
+  }
+  function filtros(){
+    const f={tipo:$('rl-tipo').value,mes:$('rl-mes').value,col:$('rl-col').value,ini:$('rl-ini').value,fim:$('rl-fim').value,quem:up($('rl-quem').value),mod:up($('rl-mod').value),det:$('rl-det').value};
+    const t=TIPOS[f.tipo];if(!t.mes)f.mes='';if(!t.col)f.col='';if(!t.datas)f.ini=f.fim='';if(!t.quem)f.quem='';
+    return f;
+  }
+  const naData=(d,f)=>(!f.ini||(d&&d>=f.ini))&&(!f.fim||(d&&d<=f.fim));
+  const temMod=(f,...s)=>!f.mod||s.some(x=>up(x).includes(f.mod));
+  const temQuem=(f,s)=>!f.quem||up(s).includes(f.quem);
+  function descFiltros(f){
+    const p=[];if(f.mes)p.push('Lançamento: '+f.mes);if(f.col)p.push('Coleção: '+f.col);
+    if(f.ini||f.fim)p.push((TIPOS[f.tipo].datas||'Período')+': '+(f.ini?dataBR(f.ini):'início')+' a '+(f.fim?dataBR(f.fim):'hoje'));
+    if(f.quem)p.push((TIPOS[f.tipo].quem||'')+': '+f.quem);if(f.mod)p.push('Modelo: '+f.mod);
+    return p.join(' · ')||'Todos os registros';
+  }
+
+  // ---------- os relatórios (cada um devolve título, cartões, colunas e linhas)
+  const R={};
+  R.pagamentos=(d,f)=>{
+    const mods=d.LM.filter(m=>(!f.mes||tx(m.colecao_atual)===f.mes)&&temMod(f,m.modelo,m.nome_exibicao,m._ref));
+    const pg=m=>agDe(m).pgtos.filter(p=>naData(p.data,f)&&temQuem(f,p.quem)).sort((a,b)=>a.data.localeCompare(b.data));
+    const nota='Corte interno é pago pelo salário do cortador e não entra aqui. "A pagar" é o que já voltou e ainda não foi pago (facção, acabamento e corte externo).';
+    if(f.det==='pgto'){
+      const linhas=[];mods.forEach(m=>pg(m).forEach(p=>linhas.push({data:p.data,mes:tx(m.colecao_atual),modelo:nomeLanc(m),etapa:p.etapa,quem:p.quem,valor:p.valor})));
+      linhas.sort((a,b)=>ordCol(a.mes,b.mes)||a.modelo.localeCompare(b.modelo)||a.data.localeCompare(b.data));
+      return{titulo:'Pagamentos por lançamento — cada pagamento',nota,
+        cards:[['Pagamentos',linhas.length,'int'],['Modelos',new Set(linhas.map(l=>l.modelo)).size,'int'],['Total pago',soma(linhas,l=>l.valor),'brl']],
+        cols:[['data','Data do pagamento','data'],['mes','Lançamento','txt'],['modelo','Modelo','txt'],['etapa','Etapa','txt'],['quem','Quem recebeu','txt'],['valor','Valor','brl']],
+        linhas,total:{data:'Total',valor:soma(linhas,l=>l.valor)}};
+    }
+    const linhas=mods.map(m=>{const a=agDe(m),ps=pg(m),por=e=>soma(ps.filter(p=>p.etapa===e),p=>p.valor);
+      const datas=[...new Set(ps.map(p=>p.data))].map(dt=>dataBR(dt)+' ('+[...new Set(ps.filter(p=>p.data===dt).map(p=>p.etapa))].join(', ')+')').join('; ');
+      return{mes:tx(m.colecao_atual),modelo:nomeLanc(m),pecas:m.qtd_total||0,fac:por('Facção'),acab:por('Acabamento'),corte:por('Corte'),total:soma(ps,p=>p.valor),apagar:(f.ini||f.fim||f.quem)?null:aPagar(a),datas:datas||'—'};
+    }).filter(l=>!(f.ini||f.fim||f.quem)||l.total>0).sort((a,b)=>ordCol(a.mes,b.mes)||a.modelo.localeCompare(b.modelo));
+    const cols=[['mes','Lançamento','txt'],['modelo','Modelo','txt'],['pecas','Peças','int'],['fac','Facção','brl'],['acab','Acabamento','brl'],['corte','Corte externo','brl'],['total','Total pago','brl']];
+    if(!(f.ini||f.fim||f.quem))cols.push(['apagar','A pagar','brl']);
+    cols.push(['datas','Datas de pagamento','txt']);
+    const tot={mes:'Total',pecas:soma(linhas,l=>l.pecas),fac:soma(linhas,l=>l.fac),acab:soma(linhas,l=>l.acab),corte:soma(linhas,l=>l.corte),total:soma(linhas,l=>l.total),apagar:soma(linhas,l=>l.apagar)};
+    const cards=[['Modelos',linhas.length,'int'],['Total pago',tot.total,'brl'],['Facção',tot.fac,'brl'],['Acabamento',tot.acab,'brl']];
+    if(!(f.ini||f.fim||f.quem))cards.push(['A pagar',tot.apagar,'brl']);
+    return{titulo:'Pagamentos por lançamento',nota,cards,cols,linhas,total:tot};
+  };
+  R.lancamento=(d,f)=>{
+    const linhas=d.LM.filter(m=>(!f.mes||tx(m.colecao_atual)===f.mes)&&temMod(f,m.modelo,m.nome_exibicao,m._ref)).map(m=>{
+      const evAll=(d.evs[m.id]||[]),ev=evAll.filter(e=>naData(e.data,f)).sort((a,b)=>a.data.localeCompare(b.data));
+      const lancTot=soma(evAll,e=>e.qtd),perda=d.perdL[m.id]||0,aL=Math.max(0,(m.qtd_total||0)-lancTot-perda);
+      const st=lancTot+perda===0?'Pendente':lancTot+perda>=(m.qtd_total||0)?'Completo':'Parcial';
+      return{ref:m._ref||'',modelo:nomeLanc(m),mes:tx(m.colecao_atual),total:m.qtd_total||0,lanc:soma(ev,e=>e.qtd),perda,alanc:aL,status:st,datas:ev.map(e=>dataBR(e.data)+' ('+e.qtd+')').join(', ')||'—'};
+    }).filter(l=>!(f.ini||f.fim)||l.lanc>0).sort((a,b)=>ordCol(a.mes,b.mes)||a.modelo.localeCompare(b.modelo));
+    const per=f.ini||f.fim;
+    return{titulo:'Lançamento',
+      cards:[['Modelos',linhas.length,'int'],['Peças previstas',soma(linhas,l=>l.total),'int'],[per?'Lançadas no período':'Lançadas',soma(linhas,l=>l.lanc),'int'],['Perdas',soma(linhas,l=>l.perda),'int'],['A lançar',soma(linhas,l=>l.alanc),'int']],
+      cols:[['ref','REF','txt'],['modelo','Modelo','txt'],['mes','Lançamento','txt'],['total','Previsto','int'],['lanc',per?'Lançado no período':'Lançado','int'],['perda','Perdas','int'],['alanc','A lançar','int'],['status','Situação','txt'],['datas','Datas lançadas (qtd)','txt']],
+      linhas,total:{ref:'Total',total:soma(linhas,l=>l.total),lanc:soma(linhas,l=>l.lanc),perda:soma(linhas,l=>l.perda),alanc:soma(linhas,l=>l.alanc)}};
+  };
+  R.custo=(d,f)=>{
+    let pend=false;
+    const linhas=d.LM.filter(m=>(!f.mes||tx(m.colecao_atual)===f.mes)&&temMod(f,m.modelo,m.nome_exibicao,m._ref)).map(m=>{
+      const a=agDe(m),tot=a.custoCorte+a.facValor+a.frete+a.acabValor;if(a.cortePend)pend=true;
+      return{mes:tx(m.colecao_atual),modelo:nomeLanc(m)+(a.cortePend?' *':''),cortado:a.cortado,ok:a.ok,corte:a.custoCorte,fac:a.facValor,frete:a.frete,acab:a.acabValor,total:tot,porpeca:a.ok?tot/a.ok:null};
+    }).sort((a,b)=>ordCol(a.mes,b.mes)||a.modelo.localeCompare(b.modelo));
+    const t=k=>soma(linhas,l=>l[k]),tot={mes:'Total',cortado:t('cortado'),ok:t('ok'),corte:t('corte'),fac:t('fac'),frete:t('frete'),acab:t('acab'),total:t('total')};tot.porpeca=tot.ok?tot.total/tot.ok:null;
+    return{titulo:'Custo da coleção',
+      nota:'Custo de mão de obra (corte, facção, frete e acabamento), sem tecido nem aviamentos. Custo por peça = total ÷ peças que voltaram OK da facção. O modelo é ligado ao corte pelo nome ou pela REF dentro da mesma coleção.'+(pend?' * Tem corte interno com o mês ainda não fechado: o custo do corte pode mudar.':''),
+      cards:[['Modelos',linhas.length,'int'],['Peças OK',tot.ok,'int'],['Custo total',tot.total,'brl'],['Custo médio por peça',tot.porpeca,'brl']],
+      cols:[['mes','Lançamento','txt'],['modelo','Modelo','txt'],['cortado','Cortadas','int'],['ok','Voltaram OK','int'],['corte','Corte','brl'],['fac','Facção','brl'],['frete','Frete','brl'],['acab','Acabamento','brl'],['total','Total','brl'],['porpeca','Por peça','brl']],
+      linhas,total:tot};
+  };
+  R.cortes=(d,f)=>{
+    const env={};d.L.forEach(l=>{if(!l.lote_origem_id)env[l.corte_id]=(env[l.corte_id]||0)+(l.qtd_enviada||0);});
+    const linhas=d.C.filter(c=>(!f.col||tx(c.colecao)===f.col)&&naData(c.data_corte,f)&&temQuem(f,c.cortador)&&temMod(f,c.modelo,c.referencia_num)).map(c=>({
+      data:c.data_corte||'',num:c.numero_corte||'',modelo:tx(c.modelo),col:tx(c.colecao),cortador:tx(c.cortador),tipo:c.externo?'Externo':'Interno',
+      prev:c.qtd_pretendida||0,cortado:c.qtd_cortada||0,enviado:env[c.id]||0,custo:custoCorte(c),status:c.status||''}))
+      .sort((a,b)=>b.data.localeCompare(a.data));
+    const t=k=>soma(linhas,l=>l[k]);
+    return{titulo:'Cortes',
+      cards:[['Cortes',linhas.length,'int'],['Peças cortadas',t('cortado'),'int'],['Enviadas à facção',t('enviado'),'int'],['Custo do corte',t('custo'),'brl']],
+      cols:[['data','Data','data'],['num','Nº','txt'],['modelo','Modelo','txt'],['col','Coleção','txt'],['cortador','Cortador','txt'],['tipo','Tipo','txt'],['prev','Previsto','int'],['cortado','Cortado','int'],['enviado','Enviado','int'],['custo','Custo','brl'],['status','Situação','txt']],
+      linhas,total:{data:'Total',prev:t('prev'),cortado:t('cortado'),enviado:t('enviado'),custo:t('custo')}};
+  };
+  R.faccao=(d,f)=>{
+    const gl={};d.G.forEach(g=>{const x=gl[g.lote_id]=gl[g.lote_id]||{ok:0,perda:0,valor:0,pago:0,apagar:0};x.perda+=g.qtd_perdida||0;
+      if(g.status==='OK'||g.status==='Pago'){x.ok+=g.quantidade||0;x.valor+=g.valor_liquido||0;}if(g.status==='Pago')x.pago+=g.valor_liquido||0;if(g.status==='OK')x.apagar+=g.valor_liquido||0;});
+    const redir={};d.L.forEach(l=>{if(l.lote_origem_id)redir[l.lote_origem_id]=(redir[l.lote_origem_id]||0)+(l.qtd_enviada||0);});
+    const linhas=d.L.filter(l=>(!f.col||tx(l.colecao)===f.col)&&naData(l.data_envio,f)&&temQuem(f,l.faccao)&&temMod(f,l.modelo)).map(l=>{
+      const x=gl[l.id]||{ok:0,perda:0,valor:0,pago:0,apagar:0};
+      return{data:l.data_envio||'',modelo:tx(l.modelo),col:tx(l.colecao),fac:tx(l.faccao),env:l.qtd_enviada||0,ok:x.ok,perda:x.perda,com:Math.max(0,(l.qtd_enviada||0)-x.ok-x.perda-(redir[l.id]||0)),valor:x.valor,pago:x.pago,apagar:x.apagar,status:l.status||''};
+    }).sort((a,b)=>b.data.localeCompare(a.data));
+    const t=k=>soma(linhas,l=>l[k]);
+    return{titulo:'Facção',nota:'"Com a facção" = enviado − voltou OK − perdas − peças redirecionadas para outra facção.',
+      cards:[['Lotes',linhas.length,'int'],['Enviadas',t('env'),'int'],['Voltaram OK',t('ok'),'int'],['Ainda com a facção',t('com'),'int'],['Pago',t('pago'),'brl'],['A pagar',t('apagar'),'brl']],
+      cols:[['data','Envio','data'],['modelo','Modelo','txt'],['col','Coleção','txt'],['fac','Facção','txt'],['env','Enviado','int'],['ok','Voltou OK','int'],['perda','Perdas','int'],['com','Com a facção','int'],['valor','Valor','brl'],['pago','Pago','brl'],['apagar','A pagar','brl'],['status','Situação','txt']],
+      linhas,total:{data:'Total',env:t('env'),ok:t('ok'),perda:t('perda'),com:t('com'),valor:t('valor'),pago:t('pago'),apagar:t('apagar')}};
+  };
+  R.acabamento=(d,f)=>{
+    const linhas=d.A.filter(a=>(!f.col||tx(a.colecao)===f.col)&&naData(a.data_envio,f)&&temQuem(f,a.acabador)&&temMod(f,a.modelo)).map(a=>({
+      data:a.data_envio||'',ret:a.data_retorno||'',modelo:tx(a.modelo),col:tx(a.colecao),quem:tx(a.acabador),qtd:a.qtd_pecas||0,vlr:+a.valor_por_peca||0,total:+a.valor_total||0,status:a.status||''}))
+      .sort((a,b)=>b.data.localeCompare(a.data));
+    const t=k=>soma(linhas,l=>l[k]),st=s=>soma(linhas.filter(l=>l.status===s),l=>l.total);
+    return{titulo:'Acabamento',
+      cards:[['Envios',linhas.length,'int'],['Peças',t('qtd'),'int'],['Valor total',t('total'),'brl'],['Pago',st('Concluído / Pago'),'brl'],['A pagar',st('Concluído / Ag. Pagamento'),'brl']],
+      cols:[['data','Envio','data'],['ret','Retorno','data'],['modelo','Modelo','txt'],['col','Coleção','txt'],['quem','Acabador','txt'],['qtd','Peças','int'],['vlr','Valor/peça','brl'],['total','Total','brl'],['status','Situação','txt']],
+      linhas,total:{data:'Total',qtd:t('qtd'),total:t('total')}};
+  };
+
+  // ---------- montar na tela, imprimir e Excel
+  const brl=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmt=(v,t)=>v===null||v===undefined||v===''?(t==='txt'?'':'—'):t==='brl'?brl(v):t==='int'?Number(v).toLocaleString('pt-BR'):t==='data'?(String(v).match(/^\d{4}-/)?dataBR(v):v):v;
+  async function gerar(){
+    const el=$('rl-res');el.innerHTML='<div class="nd"><span class="sp"></span>Montando...</div>';
+    try{
+      const d=await carregar(true),f=filtros(),r=R[f.tipo](d,f);
+      r.filtros=descFiltros(f);r.tipo=f.tipo;r.gerado=new Date().toLocaleString('pt-BR');ult=r;
+      $('rl-b-pdf').disabled=$('rl-b-xls').disabled=!r.linhas.length;
+      if(!r.linhas.length){el.innerHTML='<div class="rl-tit">'+esc(r.titulo)+'</div><div class="rl-sub">'+esc(r.filtros)+'</div><div class="nd">Nada encontrado com esses filtros.</div>';return;}
+      const num=t=>t==='int'||t==='brl';
+      el.innerHTML=`<div class="rl-tit">${esc(r.titulo)}</div><div class="rl-sub">${esc(r.filtros)}</div>
+        <div class="rl-cards">${r.cards.map(([l,v,t])=>`<div class="stat"><div class="sl">${esc(l)}</div><div class="sv">${esc(fmt(v,t))}</div></div>`).join('')}</div>
+        <div class="tw"><table><thead><tr>${r.cols.map(([,t,ty])=>`<th${num(ty)?' class="r"':''}>${esc(t)}</th>`).join('')}</tr></thead>
+        <tbody>${r.linhas.map(l=>'<tr>'+r.cols.map(([k,,ty])=>`<td${num(ty)?' class="r"':''}${k==='datas'?' style="font-size:12px;color:var(--t2);min-width:200px"':''}>${esc(fmt(l[k],ty))}</td>`).join('')+'</tr>').join('')}</tbody>
+        <tfoot><tr>${r.cols.map(([k,,ty])=>`<td${num(ty)?' class="r"':''}>${k in r.total?esc(fmt(r.total[k],ty)):''}</td>`).join('')}</tr></tfoot></table></div>
+        ${r.nota?`<div class="rl-nota">${esc(r.nota)}</div>`:''}`;
+    }catch(e){el.innerHTML='<div class="nd" style="color:var(--rd)">Erro: '+esc(e.message)+'</div>';}
+  }
+  function imprimir(){
+    const r=ult;if(!r)return;const num=t=>t==='int'||t==='brl';
+    const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(r.titulo)}</title><style>
+      @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11px;margin:0}
+      h1{font-size:17px;margin:0 0 2px;font-weight:600}.s{color:#555;font-size:11px;margin-bottom:10px}.marca{float:right;font-size:11px;color:#555;text-align:right}
+      .cards{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.c{border:1px solid #ccc;border-radius:6px;padding:6px 10px;min-width:110px}.c b{display:block;font-size:14px;margin-top:2px}
+      table{width:100%;border-collapse:collapse}th{background:#eee;text-align:left;padding:5px 6px;border-bottom:1px solid #999;font-size:10px}
+      td{padding:4px 6px;border-bottom:1px solid #ddd;vertical-align:top}.r{text-align:right;white-space:nowrap}tfoot td{font-weight:700;background:#f4f4f4;border-top:1px solid #999}
+      tr{page-break-inside:avoid}thead{display:table-header-group}.n{margin-top:8px;color:#555;font-size:10px}</style></head><body>
+      <div class="marca">Lorena Vieira · Gestão de Produção<br>Gerado em ${esc(r.gerado)}</div>
+      <h1>${esc(r.titulo)}</h1><div class="s">${esc(r.filtros)}</div>
+      <div class="cards">${r.cards.map(([l,v,t])=>`<div class="c">${esc(l)}<b>${esc(fmt(v,t))}</b></div>`).join('')}</div>
+      <table><thead><tr>${r.cols.map(([,t,ty])=>`<th${num(ty)?' class="r"':''}>${esc(t)}</th>`).join('')}</tr></thead>
+      <tbody>${r.linhas.map(l=>'<tr>'+r.cols.map(([k,,ty])=>`<td${num(ty)?' class="r"':''}>${esc(fmt(l[k],ty))}</td>`).join('')+'</tr>').join('')}</tbody>
+      <tfoot><tr>${r.cols.map(([k,,ty])=>`<td${num(ty)?' class="r"':''}>${k in r.total?esc(fmt(r.total[k],ty)):''}</td>`).join('')}</tr></tfoot></table>
+      ${r.nota?`<div class="n">${esc(r.nota)}</div>`:''}</body></html>`;
+    let fr=$('rl-print');if(fr)fr.remove();
+    fr=document.createElement('iframe');fr.id='rl-print';fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+    const w=fr.contentWindow;w.document.open();w.document.write(html);w.document.close();
+    setTimeout(()=>{w.focus();w.print();},250);
+    $('rl-dica').textContent='Para PDF, escolha "Salvar como PDF" na janela de impressão.';
+  }
+  function carregaXLSX(){
+    if(window.XLSX)return Promise.resolve();
+    return new Promise((ok,erro)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>erro(new Error('não consegui carregar o gerador de Excel'));document.head.appendChild(s);});
+  }
+  const nomeArq=r=>('Relatorio '+r.titulo+' '+(r.filtros.match(/Lançamento: ([^·]+)/)||r.filtros.match(/Coleção: ([^·]+)/)||['',new Date().toISOString().slice(0,10)])[1]).replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim()+'.xlsx';
+  async function excel(){
+    const r=ult;if(!r)return;const b=$('rl-b-xls');b.disabled=true;b.textContent='Gerando...';
+    try{
+      await carregaXLSX();
+      const cel=(v,t)=>v===null||v===undefined||v===''?'':t==='int'||t==='brl'?+v:t==='data'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?new Date(v+'T12:00:00'):v;
+      const aoa=[[r.titulo],[r.filtros],['Gerado em '+r.gerado],[],r.cols.map(c=>c[1]),...r.linhas.map(l=>r.cols.map(([k,,t])=>cel(l[k],t))),r.cols.map(([k,,t])=>k in r.total?cel(r.total[k],t):'')];
+      const ws=XLSX.utils.aoa_to_sheet(aoa,{cellDates:true});
+      const ini=5,fim=aoa.length-1;
+      r.cols.forEach(([,, t],ci)=>{for(let ri=ini;ri<=fim;ri++){const a=XLSX.utils.encode_cell({r:ri,c:ci});if(ws[a]&&ws[a].t!=='s'){ws[a].z=t==='brl'?'"R$" #,##0.00':t==='data'?'dd/mm/yyyy':'#,##0';}}});
+      ws['!cols']=r.cols.map(([k,t])=>({wch:k==='datas'?60:Math.max(10,Math.min(40,String(t).length+4,...r.linhas.slice(0,200).map(l=>String(l[k]??'').length+2)))}));
+      const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,r.titulo.slice(0,31));
+      XLSX.writeFile(wb,nomeArq(r));
+    }catch(e){toast('Erro no Excel: '+e.message,'err');}
+    finally{b.disabled=false;b.textContent='Baixar Excel';}
+  }
+
+  // ---------- situação de pagamento (Lançamentos e aviso em Pagamentos)
+  function chip(m){
+    if(!D)return'';const v=aPagar(agDe(m));
+    return v>0?`<div><span class="chip co" title="Já voltou e ainda não foi pago (facção, acabamento ou corte externo). O pagamento continua sendo feito só em Pagamentos.">A pagar ${fR(v)}</span></div>`:'';
+  }
+  async function aviso(){
+    try{
+      const d=await carregar(true),box=$('pt-pagar');if(!box)return;
+      let el=$('rl-aviso-pag');if(!el){el=document.createElement('div');el.id='rl-aviso-pag';box.prepend(el);}
+      const lst=d.LM.filter(m=>aPagar(agDe(m))>0&&(d.evs[m.id]||[]).length).map(m=>({m,v:aPagar(agDe(m))})).sort((a,b)=>b.v-a.v);
+      if(!lst.length){el.innerHTML='';return;}
+      el.innerHTML=`<div class="rl-aviso"><b>${lst.length} modelo${lst.length>1?'s':''} já lançado${lst.length>1?'s':''} e ainda não pago${lst.length>1?'s':''}: ${fR(soma(lst,x=>x.v))}</b>
+        <ul>${lst.slice(0,8).map(x=>`<li>${esc(nomeLanc(x.m))} (${esc(tx(x.m.colecao_atual))}) — ${fR(x.v)}</li>`).join('')}${lst.length>8?`<li>e mais ${lst.length-8}…</li>`:''}</ul></div>`;
+    }catch(e){}
+  }
+  return{carregar,abrir,campos,gerar,imprimir,excel,chip,aviso,_R:R};
+})();
+// encaixes: Relatórios abre o gerador; Lançamentos mostra "A pagar"; Pagamentos mostra o aviso
+(function(){
+  const lr=loadRel;loadRel=async function(){RL.abrir();return lr.apply(this,arguments);};
+  const ll=loadLancamentos;loadLancamentos=async function(){const r=await ll.apply(this,arguments);RL.carregar(true).then(()=>{if(document.getElementById('tb-lanc'))renderLanc();}).catch(()=>{});return r;};
+  const lp=loadPagamentos;loadPagamentos=async function(){const r=await lp.apply(this,arguments);RL.aviso();return r;};
+})();
