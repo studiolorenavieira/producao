@@ -750,6 +750,7 @@ function dataPrevRetorno(dataEnvio,prazo){
 
 // ===== DASHBOARD =====
 async function loadDash(tent=0){
+  carregarMesesLanc();
   const now=new Date();
   const mes=String(now.getMonth()+1).padStart(2,'0'),ano=now.getFullYear();
   document.getElementById('d-mes').textContent=now.toLocaleString('pt-BR',{month:'long'})+' '+ano;
@@ -2053,6 +2054,9 @@ async function loadFechamentos(){
   }catch(e){}
 }
 
+async function carregarMesesLanc(){
+  try{const lm=await db('lanc_modelos?select=colecao_atual&order=colecao_atual.asc');const mu=[...new Set(lm.map(m=>m.colecao_atual||'').filter(Boolean))].sort(ordCol);const sel=document.getElementById('rel-lanc-mes');if(sel){const cur=sel.value;sel.innerHTML='<option value="">Selecione o mês...</option>'+mu.map(m=>`<option${m===cur?' selected':''} value="${m}">${m}</option>`).join('');}}catch(e){}
+}
 async function gerarRelLancamento(){
   const mes=document.getElementById('rel-lanc-mes').value;
   const el=document.getElementById('rel-lanc-result');
@@ -2120,7 +2124,7 @@ async function loadRel(){
 
     // Histórico de pagamentos com valores reais (descontando cancelados)
     
-    try{const lm=await db('lanc_modelos?select=colecao_atual&order=colecao_atual.asc');const mu=[...new Set(lm.map(m=>m.colecao_atual||'').filter(Boolean))].sort(ordCol);const sel=document.getElementById('rel-lanc-mes');if(sel){const cur=sel.value;sel.innerHTML='<option value="">Selecione o mês...</option>'+mu.map(m=>`<option${m===cur?' selected':''} value="${m}">${m}</option>`).join('');}}catch(e){}
+    carregarMesesLanc();
 
     document.getElementById('rel-pgtos').innerHTML=pgtos.length?
       pgtos.map(p=>{
